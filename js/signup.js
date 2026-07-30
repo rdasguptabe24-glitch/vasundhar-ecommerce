@@ -51,3 +51,5 @@ form.addEventListener("submit", async (e) => {
     }
 
 });
+
+track("SIGNUP");

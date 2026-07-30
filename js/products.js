@@ -162,3 +162,7 @@ function filterProducts() {
 
   displayProducts(filtered);
 }
+
+track("PRODUCT_VIEW", {
+    productId: product._id
+});

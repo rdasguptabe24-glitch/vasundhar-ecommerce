@@ -49,3 +49,5 @@ form.addEventListener("submit", async (e) => {
     alert("Something went wrong!");
   }
 });
+
+track("LOGIN");

@@ -129,17 +129,20 @@ if (checkoutBtn) {
     }
 
     try {
-      const orderResponse = await fetch("https://vasundhar-ecommerce-production.up.railway.app/create-order", {
-        method: "POST",
+      const orderResponse = await fetch(
+        "https://vasundhar-ecommerce-production.up.railway.app/create-order",
+        {
+          method: "POST",
 
-        headers: {
-          "Content-Type": "application/json",
+          headers: {
+            "Content-Type": "application/json",
+          },
+
+          body: JSON.stringify({
+            items: cart,
+          }),
         },
-
-        body: JSON.stringify({
-          items: cart,
-        }),
-      });
+      );
 
       console.log("Status:", orderResponse.status);
 
@@ -188,12 +191,22 @@ if (checkoutBtn) {
           const result = await verify.json();
 
           if (result.success) {
+            await track("PAYMENT_SUCCESS", {
+              amount: order.amount / 100,
+              paymentId: response.razorpay_payment_id,
+              orderId: response.razorpay_order_id,
+            });
+
             alert("Payment Successful!");
 
             localStorage.removeItem("cart");
 
             window.location.href = "myorders.html";
           } else {
+            await track("PAYMENT_FAILED", {
+              orderId: response.razorpay_order_id,
+            });
+
             alert(result.message);
           }
         },
@@ -214,3 +227,7 @@ if (checkoutBtn) {
 }
 
 loadCart();
+
+track("ADD_TO_CART", {
+  productId: product.id,
+});
