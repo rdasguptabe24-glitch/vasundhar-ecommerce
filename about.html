@@ -1,49 +1,122 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <title>About</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | Vasundhara Traditional Elegance</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    
     <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
 
-<header>
+    <!-- ANNOUNCEMENT BAR -->
+    <div class="announcement-bar">
+        <span>✨ Festive Collection 2026 Live | Use Code <strong>ELEGANCE10</strong> for 10% OFF</span>
+    </div>
 
-    <div class="logo">
-            <a href="index.html">
-                <img src="images/VASUNDHARA.jpeg" alt="Vasundhara Logo">
-            </a>
+    <!-- HEADER -->
+    <header>
+        <div class="header-container">
+            <button class="mobile-toggle" aria-label="Toggle navigation"><i class="fa-solid fa-bars"></i></button>
+
+            <div class="logo">
+                <a href="index.html">
+                    <img src="images/VASUNDHARA.jpeg" alt="Vasundhara Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <div class="logo-text" style="display:none;">VASUNDHARA<span>TRADITIONAL ELEGANCE</span></div>
+                </a>
+            </div>
+
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="shop.html">Shop</a></li>
+                    <li><a href="about.html" class="active">About</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </nav>
+
+            <div class="nav-icons">
+                <a href="shop.html" class="icon-btn" title="Search"><i class="fa-solid fa-magnifying-glass"></i></a>
+                <a href="cart.html" class="icon-btn cart-icon" title="Bag" data-open-cart>
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="badge-count" id="cart-count">0</span>
+                </a>
+            </div>
         </div>
+    </header>
 
-        <nav>
+    <!-- ABOUT HERO -->
+    <section class="shop-hero">
+        <div class="container">
+            <h1>The Story of Vasundhara</h1>
+            <p>Celebrating the sacred art of Indian handlooms & centuries-old weaving traditions.</p>
+        </div>
+    </section>
 
-            <ul>
+    <!-- STORY CONTENT SECTION -->
+    <section style="padding: 90px 0;">
+        <div class="container">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center;">
+                <div>
+                    <span class="tag" style="color:var(--color-gold); font-weight:700; letter-spacing:2px; text-transform:uppercase; font-size:0.85rem;">Our Roots</span>
+                    <h2 style="font-size:2.8rem; margin-bottom:20px; color:var(--color-maroon-dark);">Weaving Heritage into Every Silhouette</h2>
+                    <p style="font-size:1.05rem; color:var(--color-text-muted); line-height:1.8; margin-bottom:20px;">
+                        Founded with a mission to preserve India’s rich textile legacy, <strong>Vasundhara</strong> connects master weavers across Bengal, Varanasi, and Rajasthan directly with connoisseurs of ethnic luxury.
+                    </p>
+                    <p style="font-size:1.05rem; color:var(--color-text-muted); line-height:1.8;">
+                        Each Jamdani saree, Banarasi silk drape, and handcrafted kurti in our collection represents hundreds of hours of patient artisan labor, authentic Silk Mark quality, and sustainable craftsmanship.
+                    </p>
+                </div>
+                <div>
+                    <img src="images/Saree.jpg" alt="Vasundhara Weavers" style="border-radius:var(--radius-lg); box-shadow:var(--shadow-lg); border:2px solid var(--color-border-gold);">
+                </div>
+            </div>
+        </div>
+    </section>
 
-                <li><a href="index.html">Home</a></li>
+    <!-- TRUST VALUES RIBBON -->
+    <section class="trust-ribbon">
+        <div class="container">
+            <div class="trust-grid">
+                <div class="trust-item">
+                    <div class="trust-icon"><i class="fa-solid fa-gem"></i></div>
+                    <div class="trust-info">
+                        <h4>Artisanal Integrity</h4>
+                        <p>Direct support to rural Indian weaving clusters</p>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <div class="trust-icon"><i class="fa-solid fa-leaf"></i></div>
+                    <div class="trust-info">
+                        <h4>Sustainable Luxury</h4>
+                        <p>Natural fibers, eco-dyes & zero compromise</p>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <div class="trust-icon"><i class="fa-solid fa-award"></i></div>
+                    <div class="trust-info">
+                        <h4>Certified Quality</h4>
+                        <p>100% Silk Mark certified authenticity</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-                <li><a href="shop.html">Shop</a></li>
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>© 2026 Vasundhara Traditional Elegance. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
 
-                <li><a href="#">Categories</a></li>
-
-                <li><a href="about.html">About</a></li>
-
-                <li><a href="contact.html">Contact</a></li>
-
-                <li>
-    <a href="login.html" id="loginLink">Login</a>
-</li>
-
-                <li><a href="cart.html">🛒 Cart</a></li>
-
-            </ul>
-
-        </nav>
-
-</header>
-
-<h1>Welcome to About Page</h1>
-
+    <script src="js/cart-drawer.js"></script>
 </body>
-
 </html>

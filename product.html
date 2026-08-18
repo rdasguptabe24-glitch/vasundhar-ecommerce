@@ -3,22 +3,113 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Product Details</title>
+    <title>Product Detail | Vasundhara Traditional Elegance</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    
     <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
 
-<header>
-    <h1>Vasundhara</h1>
-</header>
+    <!-- ANNOUNCEMENT BAR -->
+    <div class="announcement-bar">
+        <span>✨ Festive Collection 2026 Live | Use Code <strong>ELEGANCE10</strong> for 10% OFF | Free Express Shipping on Orders Above ₹2,499</span>
+    </div>
 
-<div id="productDetails">
+    <!-- HEADER -->
+    <header>
+        <div class="header-container">
+            <button class="mobile-toggle" aria-label="Toggle navigation">
+                <i class="fa-solid fa-bars"></i>
+            </button>
 
-</div>
+            <div class="logo">
+                <a href="index.html">
+                    <img src="images/VASUNDHARA.jpeg" alt="Vasundhara Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <div class="logo-text" style="display:none;">
+                        VASUNDHARA
+                        <span>TRADITIONAL ELEGANCE</span>
+                    </div>
+                </a>
+            </div>
 
-<script src="js/product.js"></script>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="shop.html" class="active">Shop</a></li>
+                    <li><a href="shop.html?category=Saree">Sarees</a></li>
+                    <li><a href="shop.html?category=Kurti">Kurtis</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </nav>
 
+            <div class="nav-icons">
+                <a href="shop.html" class="icon-btn" title="Search"><i class="fa-solid fa-magnifying-glass"></i></a>
+                <a href="shop.html" class="icon-btn" title="Wishlist"><i class="fa-regular fa-heart"></i></a>
+                <a href="login.html" class="icon-btn" title="Account"><i class="fa-regular fa-user"></i></a>
+                <a href="cart.html" class="icon-btn cart-icon" title="Bag" data-open-cart>
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="badge-count" id="cart-count">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- PRODUCT DETAIL MAIN CONTAINER -->
+    <section class="product-detail-container">
+        <div class="container">
+            <div id="productDetails">
+                <!-- Dynamically Rendered by js/product.js -->
+                <div style="text-align: center; padding: 60px 0;">
+                    <i class="fa-solid fa-spinner fa-spin" style="font-size: 2.5rem; color: var(--color-gold);"></i>
+                    <p style="margin-top: 12px; color: var(--color-text-muted);">Loading product details...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- RELATED PRODUCTS SECTION -->
+    <section class="products" style="border-top:1px solid var(--color-border); background-color: var(--color-bg-secondary);">
+        <div class="container">
+            <div class="section-title">
+                <span class="tag">Complete The Look</span>
+                <h2>You May Also Love</h2>
+            </div>
+            <div class="product-grid" id="relatedProductsGrid">
+                <!-- Dynamically Rendered -->
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-container">
+                <div class="footer-column">
+                    <h2>VASUNDHARA</h2>
+                    <p>Timeless elegance in every thread. Handcrafted ethnic luxury wear.</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="shop.html">Shop</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="contact.html">Contact Us</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 Vasundhara Traditional Elegance. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/cart-drawer.js"></script>
+    <script src="js/product.js"></script>
 </body>
 </html>

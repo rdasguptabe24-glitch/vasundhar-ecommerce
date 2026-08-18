@@ -1,98 +1,97 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up</title>
+    <title>Create Account | Vasundhara Traditional Elegance</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
-
 <body>
 
-<header class="auth-header">
-
-    <div class="logo">
-        <a href="index.html">
-            <img src="images/VASUNDHARA.jpeg" alt="Vasundhara Logo">
-        </a>
+    <!-- ANNOUNCEMENT BAR -->
+    <div class="announcement-bar">
+        <span>✨ Join Vasundhara Circle & Get 10% OFF Your First Order | Code: <strong>ELEGANCE10</strong></span>
     </div>
 
-    <a href="index.html" class="back-home">
-        <i class="fa-solid fa-arrow-left"></i>
-        Continue Shopping
-    </a>
+    <!-- HEADER -->
+    <header>
+        <div class="header-container">
+            <button class="mobile-toggle" aria-label="Toggle navigation"><i class="fa-solid fa-bars"></i></button>
 
-</header>
+            <div class="logo">
+                <a href="index.html">
+                    <img src="images/VASUNDHARA.jpeg" alt="Vasundhara Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <div class="logo-text" style="display:none;">VASUNDHARA<span>TRADITIONAL ELEGANCE</span></div>
+                </a>
+            </div>
 
-<main class="auth-page">
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="shop.html">Shop</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </nav>
 
-    <div class="auth-image">
-
-        <div class="overlay">
-
-            <h1>Vasundhara</h1>
-
-            <p>Timeless Elegance. Crafted for You.</p>
-
+            <div class="nav-icons">
+                <a href="shop.html" class="icon-btn" title="Search"><i class="fa-solid fa-magnifying-glass"></i></a>
+                <a href="cart.html" class="icon-btn cart-icon" title="Bag" data-open-cart>
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="badge-count" id="cart-count">0</span>
+                </a>
+            </div>
         </div>
+    </header>
 
+    <!-- AUTH CONTAINER -->
+    <div class="auth-container">
+        <div class="auth-card">
+            <span style="display:block; text-align:center; color:var(--color-gold); font-size:0.75rem; font-weight:700; letter-spacing:3px; text-transform:uppercase; margin-bottom:4px;">VASUNDHARA</span>
+            <h2>Create Account</h2>
+            <p class="sub">Join the Vasundhara family for exclusive access to handloom previews.</p>
+
+            <form id="signupForm">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" placeholder="Priya Sharma" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="name@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Create a strong password" required>
+                </div>
+
+                <button type="submit" class="btn-primary" style="width:100%;">Create My Account</button>
+            </form>
+
+            <p style="text-align:center; margin-top:24px; font-size:0.9rem; color:var(--color-text-muted);">
+                Already have an account? <a href="login.html" style="color:var(--color-maroon); font-weight:700;">Sign In</a>
+            </p>
+        </div>
     </div>
 
-    <div class="auth-card">
-
-        <h2>Create Account</h2>
-
-        <p class="subtitle">
-            Join the Vasundhara family
-        </p>
-
-        <form id="signupForm">
-
-            <div class="input-group">
-                <input
-                    type="text"
-                    id="name"
-                    placeholder="Full Name"
-                    required>
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>© 2026 Vasundhara Traditional Elegance. All Rights Reserved.</p>
             </div>
+        </div>
+    </footer>
 
-            <div class="input-group">
-                <input
-                    type="email"
-                    id="email"
-                    placeholder="Email Address"
-                    required>
-            </div>
-
-            <div class="input-group">
-                <input
-                    type="password"
-                    id="password"
-                    placeholder="Password"
-                    required>
-            </div>
-
-            <button type="submit" class="signup-btn">
-                Create Account
-            </button>
-
-        </form>
-
-        <p class="login-link">
-            Already have an account?
-            <a href="login.html">Login</a>
-        </p>
-
-    </div>
-
-</main>
-
-<script src="js/analytics.js"></script>
-<script src="js/signup.js"></script>
-
+    <script src="js/cart-drawer.js"></script>
+    <script src="js/signup.js"></script>
 </body>
 </html>

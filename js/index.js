@@ -1,42 +1,38 @@
-const productContainer = document.getElementById("featuredProducts");
+/* ==========================================================================
+   INDEX / HOME PAGE AUXILIARY LOGIC
+   ========================================================================== */
 
-fetch("https://vasundhar-ecommerce-production.up.railway.app/products")
-  .then((response) => response.json())
-  .then((products) => {
-    // Show only first 4 products
+document.addEventListener("DOMContentLoaded", () => {
+    const productContainer = document.getElementById("featuredProducts");
 
-    const featured = products.slice(0, 4);
-
-    featured.forEach((product) => {
-      productContainer.innerHTML += `
-
-            <div class="product-card">
-
-                <img src="https://vasundhar-ecommerce-production.up.railway.app/uploads/${product.image}" alt="${product.name}">
-
-                <div class="product-info">
-
-                    <h3>${product.name}</h3>
-
-                    <p>${product.category}</p>
-
-                    <div class="price">
-
-                        ₹${product.price}
-
-                    </div>
-
-                    <button
-                        onclick="window.location.href='product.html?id=${product._id}'">
-
-                        View Product
-
-                    </button>
-
-                </div>
-
-            </div>
-
-            `;
-    });
-  });
+    if (productContainer) {
+        fetch("https://vasundhar-ecommerce-production.up.railway.app/products")
+            .then(res => res.json())
+            .then(products => {
+                if (Array.isArray(products) && products.length > 0) {
+                    const featured = products.slice(0, 4);
+                    productContainer.innerHTML = featured.map(product => `
+                        <div class="product-card">
+                            <span class="product-badge">FEATURED</span>
+                            <div class="product-image">
+                                <img src="https://vasundhar-ecommerce-production.up.railway.app/uploads/${product.image}" alt="${product.name}" onerror="this.src='images/Saree.jpg'">
+                            </div>
+                            <div class="product-info">
+                                <p class="product-category">${product.category || 'Saree'}</p>
+                                <h3><a href="product.html?id=${product._id}">${product.name}</a></h3>
+                                <div class="price-row">
+                                    <span class="new-price">₹${Number(product.price).toLocaleString('en-IN')}</span>
+                                </div>
+                                <button class="add-cart" onclick="addToCart({id:'${product._id}', name:'${product.name.replace(/'/g, "\\'")}', price:${product.price}, image:'${product.image}', category:'${product.category}'})">
+                                    <i class="fa-solid fa-bag-shopping"></i> Add to Bag
+                                </button>
+                            </div>
+                        </div>
+                    `).join("");
+                }
+            })
+            .catch(err => {
+                console.log("Featured API fetch info:", err);
+            });
+    }
+});

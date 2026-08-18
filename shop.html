@@ -1,211 +1,147 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop Luxury Collection | Vasundhara Traditional Elegance</title>
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Shop</title>
-
-    <link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    
     <link rel="stylesheet" href="css/style.css">
-
 </head>
-
 <body>
 
-<header>
+    <!-- ================= ANNOUNCEMENT BAR ================= -->
+    <div class="announcement-bar">
+        <span>✨ Festive Collection 2026 Live | Use Code <strong>ELEGANCE10</strong> for 10% OFF | Free Express Shipping on Orders Above ₹2,499</span>
+    </div>
 
-    <div class="logo">
-            <a href="index.html">
-                <img src="images/VASUNDHARA.jpeg" alt="Vasundhara Logo">
-            </a>
+    <!-- ================= HEADER ================= -->
+    <header>
+        <div class="header-container">
+            <button class="mobile-toggle" aria-label="Toggle navigation">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="logo">
+                <a href="index.html">
+                    <img src="images/VASUNDHARA.jpeg" alt="Vasundhara Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <div class="logo-text" style="display:none;">
+                        VASUNDHARA
+                        <span>TRADITIONAL ELEGANCE</span>
+                    </div>
+                </a>
+            </div>
+
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="shop.html" class="active">Shop</a></li>
+                    <li><a href="shop.html?category=Saree">Sarees</a></li>
+                    <li><a href="shop.html?category=Kurti">Kurtis</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </nav>
+
+            <div class="nav-icons">
+                <a href="shop.html" class="icon-btn" title="Search Products">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </a>
+                <a href="shop.html" class="icon-btn" title="Wishlist">
+                    <i class="fa-regular fa-heart"></i>
+                </a>
+                <a href="login.html" class="icon-btn" title="Account Login">
+                    <i class="fa-regular fa-user"></i>
+                </a>
+                <a href="cart.html" class="icon-btn cart-icon" title="Shopping Bag" data-open-cart>
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="badge-count" id="cart-count">0</span>
+                </a>
+            </div>
         </div>
+    </header>
 
-        <nav>
-
-            <ul>
-
-                <li><a href="index.html">Home</a></li>
-
-                <li><a href="shop.html">Shop</a></li>
-
-                <li><a href="#">Categories</a></li>
-
-                <li><a href="about.html">About</a></li>
-
-                <li><a href="contact.html">Contact</a></li>
-
-                <li>
-    <a href="login.html" id="loginLink">Login</a>
-</li>
-
-                <li><a href="cart.html">🛒 Cart</a></li>
-
-            </ul>
-
-        </nav>
-
-</header>
-
-<section class="shop-hero">
-
-    <div class="shop-overlay">
-
-        <h1>Our Collection</h1>
-
-        <p>
-            Discover handcrafted sarees, kurtis and ethnic wear
-            curated with elegance.
-        </p>
-
-    </div>
-
-</section>
-
-<section class="shop-toolbar">
-
-    <div class="search-box">
-
-        <i class="fa-solid fa-magnifying-glass"></i>
-
-        <input
-            type="text"
-            id="searchInput"
-            placeholder="Search for sarees, kurtis...">
-
-    </div>
-
-    <div class="toolbar-right">
-
-        <select id="categoryFilter">
-
-            <option value="All">All Categories</option>
-            <option value="Saree">Sarees</option>
-            <option value="Kurti">Kurtis</option>
-            <option value="Lehenga">Lehengas</option>
-
-        </select>
-
-        <select id="sortProducts">
-
-            <option value="latest">Latest</option>
-
-            <option value="low-high">
-                Price: Low to High
-            </option>
-
-            <option value="high-low">
-                Price: High to Low
-            </option>
-
-        </select>
-
-    </div>
-
-</section>
-
-<section class="shop-products">
-
-    <div class="product-grid" id="productContainer">
-
-    </div>
-
-</section>
-
-<footer class="footer">
-
-    <div class="footer-container">
-
-        <!-- Brand -->
-
-        <div class="footer-column">
-
-            <h2>Vasundhara</h2>
-
-            <p>
-                Timeless elegance in every thread.
-                Discover premium sarees, kurtis and handcrafted ethnic wear.
-            </p>
-
+    <!-- ================= SHOP HERO BANNER ================= -->
+    <section class="shop-hero">
+        <div class="container">
+            <h1>Our Signature Collections</h1>
+            <p>Explore handcrafted sarees, designer kurtis, and royal ethnic attire curated with passion.</p>
         </div>
+    </section>
 
-        <!-- Quick Links -->
+    <!-- ================= SHOP TOOLBAR ================= -->
+    <div class="container">
+        <section class="shop-toolbar">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass" style="color:var(--color-maroon);"></i>
+                <input type="text" id="searchInput" placeholder="Search sarees, kurtis, silk handlooms...">
+            </div>
 
-        <div class="footer-column">
+            <div class="toolbar-right">
+                <select id="categoryFilter">
+                    <option value="All">All Categories</option>
+                    <option value="Saree">Sarees</option>
+                    <option value="Kurti">Kurtis</option>
+                    <option value="Lehenga">Lehengas</option>
+                    <option value="Jewellery">Jewellery</option>
+                </select>
 
-            <h3>Quick Links</h3>
+                <select id="sortProducts">
+                    <option value="featured">Sort by: Featured</option>
+                    <option value="low-high">Price: Low to High</option>
+                    <option value="high-low">Price: High to Low</option>
+                    <option value="rating">Customer Rating</option>
+                </select>
+            </div>
+        </section>
 
-            <ul>
-
-                <li><a href="index.html">Home</a></li>
-
-                <li><a href="shop.html">Shop</a></li>
-
-                <li><a href="about.html">About</a></li>
-
-                <li><a href="contact.html">Contact</a></li>
-
-            </ul>
-
-        </div>
-
-        <!-- Customer Support -->
-
-        <div class="footer-column">
-
-            <h3>Customer Care</h3>
-
-            <ul>
-
-                <li><a href="#">Shipping Policy</a></li>
-
-                <li><a href="#">Returns & Refunds</a></li>
-
-                <li><a href="#">Privacy Policy</a></li>
-
-                <li><a href="#">Terms & Conditions</a></li>
-
-            </ul>
-
-        </div>
-
-        <!-- Contact -->
-
-        <h3>Follow Us</h3>
-
-<div class="social-icons">
-
-    <a href="#">📷</a>
-
-    <a href="#">📘</a>
-
-    <a href="#">💬</a>
-
-    <a href="#">▶️</a>
-
-</div>
-
+        <!-- ================= PRODUCT GRID CONTAINER ================= -->
+        <section class="shop-products" style="padding-bottom: 90px;">
+            <div class="product-grid" id="productContainer">
+                <!-- Dynamically Populated via products.js -->
+            </div>
+        </section>
     </div>
 
-    <hr>
+    <!-- ================= FOOTER ================= -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-container">
+                <div class="footer-column">
+                    <h2>VASUNDHARA</h2>
+                    <p>Timeless elegance in every thread. Celebrating India's rich artisanal heritage through handloom sarees, designer kurtis, and regal ethnic wear.</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="shop.html">Shop All</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="contact.html">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Customer Care</h3>
+                    <ul>
+                        <li><a href="#">Shipping & Delivery</a></li>
+                        <li><a href="#">Returns & Exchanges</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms & Conditions</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 Vasundhara Traditional Elegance. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
 
-    <div class="footer-bottom">
-
-        <p>© 2026 Vasundhara. All Rights Reserved.</p>
-
-    </div>
-
-</footer>
-
-<script src="js/analytics.js"></script>
-<script src="js/script.js"></script>
-<script src="js/products.js"></script>
+    <!-- Scripts -->
+    <script src="js/cart-drawer.js"></script>
+    <script src="js/products.js"></script>
 </body>
-
 </html>
