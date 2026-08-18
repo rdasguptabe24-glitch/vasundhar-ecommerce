@@ -21,7 +21,7 @@ const razorpay = new Razorpay({
 });
 app.use(
   cors({
-    origin: ["https://vasundhar-ecommerce.vercel.app"],
+    origin: true,
     credentials: true,
   }),
 );
