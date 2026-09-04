@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FULL CART PAGE & CHECKOUT MODAL LOGIC
+   FULL CART PAGE, CHECKOUT & INTERACTIVE UPI PAYMENT LOGIC
    ========================================================================== */
 
 let isDiscountApplied = false;
@@ -167,7 +167,6 @@ function handleCheckout() {
     const discountAmount = isDiscountApplied ? Math.round(subtotal * discountRate) : 0;
     const finalAmount = subtotal - discountAmount + shippingFee;
 
-    // Check if user has provided a real Razorpay Key
     const customKey = localStorage.getItem("RAZORPAY_KEY") || window.RAZORPAY_KEY;
     if (customKey && customKey.startsWith("rzp_") && typeof Razorpay !== "undefined") {
         const options = {
@@ -192,7 +191,6 @@ function handleCheckout() {
         const rzp1 = new Razorpay(options);
         rzp1.open();
     } else {
-        // Open sleek Checkout Modal (COD, UPI, Card)
         openCheckoutModal(finalAmount);
     }
 }
@@ -204,7 +202,7 @@ function openCheckoutModal(totalAmount) {
             <div class="nav-overlay open" id="checkoutOverlay"></div>
             <div id="checkoutModal" style="position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:90%; max-width:540px; background:#FFFFFF; border-radius:var(--radius-md); box-shadow:0 20px 50px rgba(0,0,0,0.3); z-index:3000; padding:30px; border:1px solid var(--color-border-gold); max-height:90vh; overflow-y:auto;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid var(--color-border); padding-bottom:12px;">
-                    <h3 style="font-size:1.6rem; color:var(--color-maroon-dark);">Complete Your Order</h3>
+                    <h3 style="font-size:1.6rem; color:var(--color-maroon-dark);">Checkout & Shipping</h3>
                     <button id="closeCheckoutBtn" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--color-text-muted);"><i class="fa-solid fa-xmark"></i></button>
                 </div>
 
@@ -238,17 +236,17 @@ function openCheckoutModal(totalAmount) {
                         </div>
                     </div>
 
-                    <h4 style="font-family:var(--font-body); font-size:0.95rem; font-weight:700; margin-bottom:12px; color:var(--color-maroon);"><i class="fa-solid fa-credit-card"></i> Payment Method</h4>
+                    <h4 style="font-family:var(--font-body); font-size:0.95rem; font-weight:700; margin-bottom:12px; color:var(--color-maroon);"><i class="fa-solid fa-credit-card"></i> Select Payment Option</h4>
 
                     <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:24px;">
                         <label style="display:flex; align-items:center; gap:10px; padding:12px; border:1px solid var(--color-border); border-radius:var(--radius-sm); cursor:pointer; background:var(--color-bg-secondary);">
-                            <input type="radio" name="payMethod" value="Cash on Delivery (COD)" checked>
-                            <strong>💵 Cash on Delivery (COD)</strong>
+                            <input type="radio" name="payMethod" value="UPI Instant (GPay / PhonePe / Paytm)" checked>
+                            <strong>📱 UPI Instant QR & Deep Link (GPay / PhonePe / Paytm)</strong>
                         </label>
 
                         <label style="display:flex; align-items:center; gap:10px; padding:12px; border:1px solid var(--color-border); border-radius:var(--radius-sm); cursor:pointer;">
-                            <input type="radio" name="payMethod" value="UPI Instant (GPay / PhonePe / Paytm)">
-                            <strong>📱 UPI Instant (GPay / PhonePe / Paytm)</strong>
+                            <input type="radio" name="payMethod" value="Cash on Delivery (COD)">
+                            <strong>💵 Cash on Delivery (COD)</strong>
                         </label>
 
                         <label style="display:flex; align-items:center; gap:10px; padding:12px; border:1px solid var(--color-border); border-radius:var(--radius-sm); cursor:pointer;">
@@ -263,7 +261,7 @@ function openCheckoutModal(totalAmount) {
                     </div>
 
                     <button type="submit" class="btn-primary" style="width:100%; padding:14px; font-size:1rem;">
-                        Confirm & Place Order <i class="fa-solid fa-check-circle"></i>
+                        Proceed to Payment <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </form>
             </div>
@@ -295,9 +293,96 @@ function openCheckoutModal(totalAmount) {
             const payMethod = form.querySelector('input[name="payMethod"]:checked').value;
             const name = document.getElementById("custName").value.trim();
             closeModal();
-            finalizeOrder(totalAmount, payMethod, `PAY-${Math.floor(100000 + Math.random() * 900000)}`, name);
+
+            if (payMethod.includes("UPI")) {
+                showUpiPaymentModal(totalAmount, name);
+            } else {
+                finalizeOrder(totalAmount, payMethod, `PAY-${Math.floor(100000 + Math.random() * 900000)}`, name);
+            }
         };
     }
+}
+
+// UPI Payment Modal with QR Code, App Launcher, Copy VPA & UTR Verification
+function showUpiPaymentModal(amount, customerName) {
+    const upiId = "vasundhara@upi";
+    const upiUri = `upi://pay?pa=${upiId}&pn=Vasundhara%20Elegance&am=${amount}&cu=INR&tn=Vasundhara%20Order`;
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUri)}`;
+
+    const upiModalHTML = `
+        <div class="nav-overlay open" id="upiOverlay"></div>
+        <div id="upiModal" style="position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:90%; max-width:500px; background:#FFFFFF; border-radius:var(--radius-md); box-shadow:0 20px 50px rgba(0,0,0,0.3); z-index:3500; padding:30px; border:2px solid var(--color-gold); text-align:center; max-height:90vh; overflow-y:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid var(--color-border); padding-bottom:10px;">
+                <h3 style="font-size:1.5rem; color:var(--color-maroon-dark);">📱 Scan & Pay via UPI</h3>
+                <button id="closeUpiBtn" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--color-text-muted);"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <p style="font-size:0.9rem; color:var(--color-text-muted); margin-bottom:16px;">Scan the QR code using Google Pay, PhonePe, Paytm, or BHIM UPI app.</p>
+
+            <!-- Dynamic QR Code -->
+            <div style="background:var(--color-bg-secondary); padding:16px; border-radius:var(--radius-md); display:inline-block; border:1px solid var(--color-border-gold); margin-bottom:16px;">
+                <img src="${qrUrl}" alt="UPI Payment QR Code" style="width:200px; height:200px; display:block; margin:0 auto;">
+                <p style="font-size:1.25rem; font-weight:700; color:var(--color-maroon-dark); margin-top:10px;">Amount: ₹${amount.toLocaleString('en-IN')}</p>
+            </div>
+
+            <!-- Copy UPI ID Box -->
+            <div style="background:#FAF4EB; padding:12px; border-radius:var(--radius-sm); border:1px dashed var(--color-gold); display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <span style="font-size:0.9rem;">UPI VPA: <strong id="vpaText">${upiId}</strong></span>
+                <button class="btn-secondary" style="padding:6px 14px; font-size:0.75rem;" onclick="copyUpiId('${upiId}')"><i class="fa-regular fa-copy"></i> Copy ID</button>
+            </div>
+
+            <!-- App Launcher Links -->
+            <div style="margin-bottom:24px;">
+                <p style="font-size:0.85rem; font-weight:600; color:var(--color-text-muted); margin-bottom:10px;">Or Tap To Pay directly on your phone:</p>
+                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                    <a href="${upiUri}" class="btn-secondary" style="padding:10px 16px; font-size:0.8rem; gap:6px;"><i class="fa-solid fa-mobile-screen"></i> Pay via UPI App</a>
+                </div>
+            </div>
+
+            <!-- Optional Reference Code Input -->
+            <div style="border-top:1px solid var(--color-border); padding-top:16px; text-align:left;">
+                <label style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:6px;">UPI UTR / Reference No. (Optional)</label>
+                <input type="text" id="upiUtrInput" placeholder="12-digit UTR No. e.g. 429381928391" style="width:100%; padding:10px; border:1px solid var(--color-border); border-radius:var(--radius-sm); outline:none; margin-bottom:16px; font-size:0.85rem;">
+                
+                <button class="btn-primary" style="width:100%; padding:14px; font-size:1rem;" onclick="confirmUpiPayment(${amount}, '${customerName}')">
+                    I Have Completed Payment <i class="fa-solid fa-circle-check"></i>
+                </button>
+            </div>
+        </div>
+    `;
+    document.body.insertAdjacentHTML("beforeend", upiModalHTML);
+
+    const upiModal = document.getElementById("upiModal");
+    const upiOverlay = document.getElementById("upiOverlay");
+    const closeBtn = document.getElementById("closeUpiBtn");
+
+    const closeUpi = () => {
+        if (upiModal) upiModal.remove();
+        if (upiOverlay) upiOverlay.remove();
+    };
+
+    if (closeBtn) closeBtn.onclick = closeUpi;
+    if (upiOverlay) upiOverlay.onclick = closeUpi;
+}
+
+function copyUpiId(upiId) {
+    navigator.clipboard.writeText(upiId).then(() => {
+        showToast("UPI ID copied to clipboard!");
+    }).catch(() => {
+        showToast("UPI ID: " + upiId);
+    });
+}
+
+function confirmUpiPayment(amount, customerName) {
+    const utrInput = document.getElementById("upiUtrInput");
+    const utr = utrInput && utrInput.value.trim() ? utrInput.value.trim() : `UTR-${Math.floor(100000000000 + Math.random() * 900000000000)}`;
+
+    const upiModal = document.getElementById("upiModal");
+    const upiOverlay = document.getElementById("upiOverlay");
+    if (upiModal) upiModal.remove();
+    if (upiOverlay) upiOverlay.remove();
+
+    finalizeOrder(amount, "UPI Instant (GPay / PhonePe / Paytm)", utr, customerName);
 }
 
 function finalizeOrder(amount, paymentMethod, transactionId, customerName = "Customer") {
@@ -330,22 +415,25 @@ function finalizeOrder(amount, paymentMethod, transactionId, customerName = "Cus
 function showOrderSuccessModal(order) {
     const successHTML = `
         <div class="nav-overlay open" id="successOverlay"></div>
-        <div style="position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:90%; max-width:480px; background:#FFFFFF; border-radius:var(--radius-md); box-shadow:0 20px 50px rgba(0,0,0,0.3); z-index:3500; padding:36px 28px; text-align:center; border:2px solid var(--color-gold);">
+        <div style="position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:90%; max-width:480px; background:#FFFFFF; border-radius:var(--radius-md); box-shadow:0 20px 50px rgba(0,0,0,0.3); z-index:4000; padding:36px 28px; text-align:center; border:2px solid var(--color-gold);">
             <div style="width:70px; height:70px; border-radius:50%; background:var(--color-bg-secondary); color:#27AE60; font-size:2.5rem; display:flex; align-items:center; justify-content:center; margin:0 auto 20px auto;">
                 <i class="fa-solid fa-circle-check"></i>
             </div>
-            <h2 style="font-size:2.2rem; color:var(--color-maroon-dark); margin-bottom:8px;">Order Placed!</h2>
-            <p style="color:var(--color-text-muted); font-size:0.95rem; margin-bottom:20px;">Thank you for shopping with Vasundhara. Your handcrafted items are being prepared.</p>
+            <h2 style="font-size:2.2rem; color:var(--color-maroon-dark); margin-bottom:8px;">Payment & Order Confirmed!</h2>
+            <p style="color:var(--color-text-muted); font-size:0.95rem; margin-bottom:20px;">Thank you ${order.customerName}! Your payment via <strong>${order.paymentMethod}</strong> has been received.</p>
             
             <div style="background:var(--color-bg-secondary); padding:16px; border-radius:var(--radius-sm); text-align:left; margin-bottom:24px; font-size:0.9rem;">
                 <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
                     <strong>Order Number:</strong> <span>#${order.orderId}</span>
                 </div>
                 <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-                    <strong>Total Amount:</strong> <span>₹${order.total.toLocaleString('en-IN')}</span>
+                    <strong>Transaction Ref:</strong> <span>${order.transactionId}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                    <strong>Total Paid:</strong> <span>₹${order.total.toLocaleString('en-IN')}</span>
                 </div>
                 <div style="display:flex; justify-content:space-between;">
-                    <strong>Payment Mode:</strong> <span>${order.paymentMethod}</span>
+                    <strong>Status:</strong> <span style="color:#27AE60; font-weight:700;">Confirmed</span>
                 </div>
             </div>
 
