@@ -1,0 +1,33 @@
+name: Store checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, store-improvements]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --no-audit
+        working-directory: backend
+      - run: npm test
+        working-directory: backend
+      - run: docker build --tag vasundhara-check .
+      - run: npm run smoke -- --docker
+        working-directory: backend
+      - run: npm audit --omit=dev --audit-level=high
+        working-directory: backend

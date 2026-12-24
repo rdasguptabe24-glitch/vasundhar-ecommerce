@@ -71,3 +71,17 @@ From the backend directory run `npm test` and `npm audit --omit=dev`. The suite 
 6. After staging approval, deploy the reviewed commit with separate production variables and webhook. Keep the prior deployment available. If settlement fails, disable new checkout, retain webhook processing and reconcile captured payments against the database before rollback. Never restore an old inventory snapshot over newer payments.
 
 For a local container check, build from the repository root with `docker build -t vasundhara .` and run `docker run --rm --env-file backend/.env -p 5000:5000 vasundhara` with a database reachable from the container.
+
+### Verify a release candidate
+
+Run `npm run smoke` from `backend` to launch the production entry point against a temporary replica set. This verifies database readiness, HTML pages, local assets, the empty catalogue and private file boundaries with checkout disabled. It requires no store credentials.
+
+On a Linux Docker host, build the same image used for deployment from the repository root and run the identical checks inside the container network.
+
+```sh
+docker build -t vasundhara-check .
+cd backend
+npm run smoke -- --docker
+```
+
+The Docker check uses Linux host networking so the container can reach the disposable MongoDB instance on loopback. The GitHub Actions workflow runs the integration suite, Docker checks and a production dependency audit on pushes to main or store-improvements and pull requests targeting main. These checks do not deploy the store.
