@@ -8,7 +8,7 @@ form.addEventListener("submit", async (e) => {
   const password = document.getElementById("password").value;
 
   try {
-    const response = await fetch("https://vasundhar-ecommerce-production.up.railway.app/login", {
+    const response = await fetch("/login", {
       method: "POST",
 
       headers: {
@@ -23,16 +23,13 @@ form.addEventListener("submit", async (e) => {
 
     const data = await response.json();
 
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("user", JSON.stringify(data.user));
-
     if (!response.ok) {
       alert(data.message);
 
       return;
     }
 
-    // Save token and role
+    localStorage.setItem("user", JSON.stringify(data.user));
     localStorage.setItem("token", data.token);
     localStorage.setItem("role", data.user.role);
 
@@ -41,7 +38,8 @@ form.addEventListener("submit", async (e) => {
     if (data.user.role === "admin") {
       window.location.href = "admin.html";
     } else {
-      window.location.href = "shop.html";
+      window.location.href =
+        location.search === "?checkout" ? "cart.html" : "shop.html";
     }
   } catch (error) {
     console.error(error);
@@ -49,5 +47,3 @@ form.addEventListener("submit", async (e) => {
     alert("Something went wrong!");
   }
 });
-
-track("LOGIN");

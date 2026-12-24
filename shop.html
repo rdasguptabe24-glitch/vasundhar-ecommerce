@@ -16,7 +16,7 @@
 
     <!-- ================= ANNOUNCEMENT BAR ================= -->
     <div class="announcement-bar">
-        <span>✨ Festive Collection 2026 Live | Use Code <strong>ELEGANCE10</strong> for 10% OFF | Free Express Shipping on Orders Above ₹2,499</span>
+        <span>✨ Festive Collection 2026 Live | Use Code <strong>ELEGANCE10</strong> for 10% OFF | Free Express Shipping on Orders From ₹2,499</span>
     </div>
 
     <!-- ================= HEADER ================= -->
@@ -28,7 +28,7 @@
 
             <div class="logo">
                 <a href="index.html">
-                    <img src="images/VASUNDHARA.jpeg" alt="Vasundhara Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <img src="images/VASUNDHARA.jpeg" alt="Vasundhara Logo">
                     <div class="logo-text" style="display:none;">
                         VASUNDHARA
                         <span>TRADITIONAL ELEGANCE</span>
@@ -51,7 +51,7 @@
                 <a href="shop.html" class="icon-btn" title="Search Products">
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </a>
-                <a href="shop.html" class="icon-btn" title="Wishlist">
+                <a href="shop.html?saved" class="icon-btn" title="Wishlist">
                     <i class="fa-regular fa-heart"></i>
                 </a>
                 <a href="login.html" class="icon-btn" title="Account Login">
@@ -78,11 +78,11 @@
         <section class="shop-toolbar">
             <div class="search-box">
                 <i class="fa-solid fa-magnifying-glass" style="color:var(--color-maroon);"></i>
-                <input type="text" id="searchInput" placeholder="Search sarees, kurtis, silk handlooms...">
+                <input type="text" aria-label="Search collection" id="searchInput" placeholder="Search sarees, kurtis, silk handlooms...">
             </div>
 
             <div class="toolbar-right">
-                <select id="categoryFilter">
+                <select aria-label="Category" id="categoryFilter">
                     <option value="All">All Categories</option>
                     <option value="Saree">Sarees</option>
                     <option value="Kurti">Kurtis</option>
@@ -90,16 +90,20 @@
                     <option value="Jewellery">Jewellery</option>
                 </select>
 
-                <select id="sortProducts">
+                <select aria-label="Sort" id="sortProducts">
                     <option value="featured">Sort by: Featured</option>
                     <option value="low-high">Price: Low to High</option>
                     <option value="high-low">Price: High to Low</option>
-                    <option value="rating">Customer Rating</option>
+
                 </select>
             </div>
         </section>
 
-        <!-- ================= PRODUCT GRID CONTAINER ================= -->
+        <div class="filters">
+<label><input type="checkbox" id="savedOnly"> Wishlist</label>
+<label><input type="checkbox" id="availableOnly"> In stock</label>
+<span id="results" aria-live="polite"></span><a href="shop.html">Reset</a>
+</div>
         <section class="shop-products" style="padding-bottom: 90px;">
             <div class="product-grid" id="productContainer">
                 <!-- Dynamically Populated via products.js -->
@@ -127,11 +131,9 @@
                 <div class="footer-column">
                     <h3>Customer Care</h3>
                     <ul>
-                        <li><a href="#">Shipping & Delivery</a></li>
-                        <li><a href="#">Returns & Exchanges</a></li>
-                        <li><a href="#">Privacy Policy</a></li>
-                        <li><a href="#">Terms & Conditions</a></li>
-                    </ul>
+                        <li><a href="orders.html">My orders</a></li>
+ <li><a href="shop.html?saved">Wishlist</a></li>
+ <li><a href="contact.html">Shipping and returns enquiries</a></li></ul>
                 </div>
             </div>
             <div class="footer-bottom">

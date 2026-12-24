@@ -1,173 +1,117 @@
+const form = document.querySelector("#productForm");
+const list = document.querySelector("#productList");
+const byId = (id) => document.getElementById(id);
 const token = localStorage.getItem("token");
-console.log("admin.js loaded");
-const form = document.getElementById("productForm");
-console.log("Form found:", form);
-
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
-
-  // Get selected image
-  console.log("Submit clicked");
-  const imageFile = document.getElementById("imageFile").files[0];
-  console.log(imageFile);
-
-  // Hidden input value (used while editing)
-  let imageName = document.getElementById("image").value;
-
-  // Upload image if a new one is selected
-  if (imageFile) {
-    const formData = new FormData();
-
-    formData.append("image", imageFile);
-
-    const uploadResponse = await fetch("https://vasundhar-ecommerce-production.up.railway.app/upload", {
-      method: "POST",
-
-      body: formData,
-    });
-
-    const uploadData = await uploadResponse.json();
-
-    imageName = uploadData.filename;
-  }
-
-  const product = {
-    name: document.getElementById("name").value,
-
-    price: Number(document.getElementById("price").value),
-
-    image: imageName,
-
-    category: document.getElementById("category").value,
-
-    description: document.getElementById("description").value,
-
-    stock: Number(document.getElementById("stock").value),
-  };
-
-  const productId = document.getElementById("productId").value;
-
-  try {
-    let response;
-
-    if (productId) {
-      // Update existing product
-      response = await fetch(`https://vasundhar-ecommerce-production.up.railway.app/products/${productId}`, {
-        method: "PUT",
-
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + token,
-        },
-
-        body: JSON.stringify(product),
-      });
-
-      alert("Product Updated Successfully!");
-    } else {
-      // Add new product
-      response = await fetch("https://vasundhar-ecommerce-production.up.railway.app/products", {
-        method: "POST",
-
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + token
-        },
-
-        body: JSON.stringify(product),
-      });
-
-      alert("Product Added Successfully!");
-    }
-
-    await response.json();
-
-    form.reset();
-
-    document.getElementById("productId").value = "";
-
-    loadProducts();
-  } catch (error) {
-    console.error(error);
-  }
-});
-
-const productList = document.getElementById("productList");
-
-async function loadProducts() {
-  const response = await fetch("https://vasundhar-ecommerce-production.up.railway.app/products");
-
-  const products = await response.json();
-
-  productList.innerHTML = "";
-
-  products.forEach((product) => {
-    productList.innerHTML += `
-
-        <div class="product-card">
-
-            <h3>${product.name}</h3>
-
-            <p>₹${product.price}</p>
-
-            <p>${product.category}</p>
-
-            <button onclick="editProduct('${product._id}')">
-    Edit
-</button>
-
-<button onclick="deleteProduct('${product._id}')">
-    Delete
-</button>
-
-        </div>
-
-        `;
-  });
-}
-
-loadProducts();
-
-async function deleteProduct(id) {
-  const confirmDelete = confirm("Delete this product?");
-
-  if (!confirmDelete) return;
-
-  const token = localStorage.getItem("token");
-
-  const response = await fetch(`https://vasundhar-ecommerce-production.up.railway.app/products/${id}`, {
-    method: "DELETE",
-
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  const data = await response.json();
-
-  console.log(data);
-
-  loadProducts();
-}
-
-async function editProduct(id) {
-  const response = await fetch(`https://vasundhar-ecommerce-production.up.railway.app/products/${id}`);
-
-  const product = await response.json();
-
-  document.getElementById("productId").value = product._id;
-  document.getElementById("name").value = product.name;
-  document.getElementById("price").value = product.price;
-  document.getElementById("image").value = product.image;
-  document.getElementById("category").value = product.category;
-  document.getElementById("description").value = product.description;
-  document.getElementById("stock").value = product.stock;
-}
-
+if (!token || localStorage.getItem("role") !== "admin")
+  location.replace("login.html");
 function logout() {
-  localStorage.removeItem("token");
-  localStorage.removeItem("user");
-  localStorage.removeItem("cart");
-
-  window.location.href = "login.html";
+  for (const key of ["token", "user", "role", "cart"])
+    localStorage.removeItem(key);
+  location.assign("login.html");
 }
+async function request(path, method = "GET", body) {
+  const headers = { Authorization: "Bearer " + token };
+  if (body && !(body instanceof FormData)) {
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify(body);
+  }
+  const response = await fetch(path, { method, headers, body });
+  const data = await response.json();
+  if (!response.ok) throw Error(data.message);
+  return data;
+}
+function resetProductForm() {
+  form.reset();
+  byId("productId").value = "";
+  byId("image").value = "";
+  form.previousStock = undefined;
+  byId("formTitle").textContent = "Add product";
+}
+form.onsubmit = async (event) => {
+  event.preventDefault();
+  const submit = form.querySelector(".save-btn");
+  submit.disabled = true;
+  try {
+    const image = byId("imageFile").files[0];
+    if (image) {
+      const data = new FormData();
+      data.append("image", image);
+      byId("image").value = (await request("/upload", "POST", data)).filename;
+    }
+    const id = byId("productId").value;
+    const product = Object.fromEntries(
+      ["name", "image", "category", "description"].map((field) => [
+        field,
+        byId(field).value,
+      ]),
+    );
+    product.price = Number(byId("price").value);
+    product.stock = Number(byId("stock").value);
+    product.previousStock = form.previousStock;
+    await request(
+      id ? "/products/" + id : "/products",
+      id ? "PUT" : "POST",
+      product,
+    );
+    resetProductForm();
+    await loadProducts();
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    submit.disabled = false;
+  }
+};
+async function loadProducts() {
+  const products = await request("/products");
+  byId("productCount").textContent = products.length;
+  byId("stockCount").textContent = products.filter((p) => p.stock > 0).length;
+  byId("categoryCount").textContent = new Set(
+    products.map((p) => p.category),
+  ).size;
+  list.replaceChildren();
+  for (const p of products) {
+    const row = document.createElement("div");
+    const label = document.createElement("span");
+    label.textContent =
+      p.name + " · ₹" + p.price + " · " + p.stock + " in stock";
+    const edit = document.createElement("button");
+    edit.textContent = "Edit";
+    edit.onclick = () => {
+      resetProductForm();
+      byId("formTitle").textContent = "Edit product";
+      byId("productId").value = p._id;
+      form.previousStock = p.stock;
+      for (const field of [
+        "name",
+        "price",
+        "image",
+        "category",
+        "description",
+        "stock",
+      ])
+        byId(field).value = p[field] ?? "";
+      byId("name").focus();
+    };
+    const remove = document.createElement("button");
+    remove.textContent = "Delete";
+    remove.onclick = async () => {
+      if (!confirm("Delete " + p.name + "?")) return;
+      try {
+        await request("/products/" + p._id, "DELETE");
+        resetProductForm();
+        await loadProducts();
+      } catch (e) {
+        alert(e.message);
+      }
+    };
+    row.append(label, edit, remove);
+    list.append(row);
+  }
+}
+loadProducts().catch((e) => (list.textContent = e.message));
+
+document.getElementById("logoutBtn").addEventListener("click", logout);
+
+document
+  .getElementById("resetProductFormBtn")
+  .addEventListener("click", resetProductForm);

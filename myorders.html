@@ -2,33 +2,43 @@
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Orders</title>
 
     <link rel="stylesheet" href="css/style.css">
-
 </head>
 
-<body>
+<body class="manage">
 
 <header>
 
-    <h1>My Orders</h1>
+    <div class="logo">
+        <a href="index.html">
+            <img src="images/VASUNDHARA.jpeg" alt="Vasundhara Logo">
+        </a>
+    </div>
+
+    <nav>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="shop.html">Shop</a></li>
+            <li><a href="orders.html">My Orders</a></li>
+            <li><a href="cart.html">🛒 Cart</a></li>
+        </ul>
+    </nav>
 
 </header>
 
-<section class="orders">
+<section class="orders"><a href="profile.html">My account</a> · <a href="shop.html">Continue shopping</a>
 
-    <div id="ordersContainer">
+    <h1>My Orders</h1>
 
-    </div>
+    <div id="ordersContainer"></div>
 
 </section>
 
-<script src="js/myorders.js"></script>
+<script src="js/orders.js"></script>
 
 </body>
-
 </html>

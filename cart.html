@@ -16,7 +16,7 @@
 
     <!-- ANNOUNCEMENT BAR -->
     <div class="announcement-bar">
-        <span>✨ Festive Collection 2026 Live | Use Code <strong>ELEGANCE10</strong> for 10% OFF | Free Express Shipping on Orders Above ₹2,499</span>
+        <span>✨ Festive Collection 2026 Live | Use Code <strong>ELEGANCE10</strong> for 10% OFF | Free Express Shipping on Orders From ₹2,499</span>
     </div>
 
     <!-- HEADER -->
@@ -28,7 +28,7 @@
 
             <div class="logo">
                 <a href="index.html">
-                    <img src="images/VASUNDHARA.jpeg" alt="Vasundhara Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <img src="images/VASUNDHARA.jpeg" alt="Vasundhara Logo">
                     <div class="logo-text" style="display:none;">
                         VASUNDHARA
                         <span>TRADITIONAL ELEGANCE</span>
@@ -47,7 +47,7 @@
 
             <div class="nav-icons">
                 <a href="shop.html" class="icon-btn" title="Search"><i class="fa-solid fa-magnifying-glass"></i></a>
-                <a href="shop.html" class="icon-btn" title="Wishlist"><i class="fa-regular fa-heart"></i></a>
+                <a href="shop.html?saved" class="icon-btn" title="Wishlist"><i class="fa-regular fa-heart"></i></a>
                 <a href="login.html" class="icon-btn" title="Account"><i class="fa-regular fa-user"></i></a>
                 <a href="cart.html" class="icon-btn cart-icon" title="Bag">
                     <i class="fa-solid fa-bag-shopping"></i>
@@ -112,7 +112,7 @@
                         <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">Have a Promo Code?</label>
                         <div style="display:flex; gap:8px;">
                             <input type="text" id="promoCodeInput" placeholder="Try ELEGANCE10" style="flex:1; padding:10px; border:1px solid var(--color-border); border-radius:var(--radius-sm); outline:none; text-transform:uppercase; font-size:0.85rem;">
-                            <button class="btn-primary" style="padding:10px 16px; font-size:0.8rem;" onclick="applyPromoCode()">Apply</button>
+                            <button class="btn-primary" style="padding:10px 16px; font-size:0.8rem;" id="applyPromoCodeBtn">Apply</button>
                         </div>
                         <p id="promoMessage" style="font-size:0.8rem; margin-top:6px;"></p>
                     </div>
@@ -122,7 +122,15 @@
                         <span id="grand-total">₹0</span>
                     </div>
 
-                    <button class="btn-primary" id="checkoutBtn" style="width:100%; margin-top:20px; font-size:1rem; padding:16px;">
+                    <form class="form-group" id="delivery">
+<h3>Delivery in India</h3>
+<label>Full name<input name="name" autocomplete="name" required maxlength="120"></label>
+<label>10-digit phone<input name="phone" autocomplete="tel-national" inputmode="numeric" pattern="[0-9]{10}" required></label>
+<label>Street, city and state<input name="address" autocomplete="street-address" required maxlength="300"></label>
+<label>PIN code<input name="pin" autocomplete="postal-code" inputmode="numeric" pattern="[1-9][0-9]{5}" required></label>
+</form>
+<p role="status" id="paymentMessage"></p>
+<button class="btn-primary" id="checkoutBtn" style="width:100%; margin-top:20px; font-size:1rem; padding:16px;">
                         Proceed to Secure Checkout <i class="fa-solid fa-lock"></i>
                     </button>
 

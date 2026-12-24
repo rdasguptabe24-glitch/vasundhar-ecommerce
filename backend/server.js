@@ -1,470 +1,438 @@
-const crypto = require("crypto");
-const Razorpay = require("razorpay");
-const Order = require("./models/order");
-const admin = require("./middleware/admin");
-const auth = require("./middleware/auth");
+require("dotenv").config();
+const express = require("express");
+const path = require("node:path");
+const crypto = require("node:crypto");
+const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const User = require("./models/user");
-require("dotenv").config();
 const multer = require("multer");
-const path = require("path");
-console.log("THIS IS MY SERVER");
-const express = require("express");
-const cors = require("cors");
-const connectDB = require("./config/db");
+const sharp = require("sharp");
+const helmet = require("helmet");
+const { rateLimit } = require("express-rate-limit");
+const Razorpay = require("razorpay");
 const Product = require("./models/product");
-const app = express();
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
-app.use(
-  cors({
-    origin: true,
-    credentials: true,
-  }),
-);
-app.use(express.json());
-app.use("/uploads", express.static("uploads"));
-const products = require("./products");
-const PORT = process.env.PORT || 5000;
-
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, "uploads/");
-  },
-
-  filename: function (req, file, cb) {
-    const uniqueName = Date.now() + path.extname(file.originalname);
-
-    cb(null, uniqueName);
-  },
-});
-
-const upload = multer({
-  storage: storage,
-});
-
-app.get("/", (req, res) => {
-  res.send("Welcome to the E-commerce Backend!");
-});
-
-console.log(products);
-
-app.get("/products", async (req, res) => {
-  try {
-    const products = await Product.find();
-
-    res.json(products);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
-});
-
-app.get("/products/:id", async (req, res) => {
-  try {
-    console.log("Requested ID:", req.params.id);
-
-    const product = await Product.findById(req.params.id);
-
-    console.log("Found product:", product);
-
-    if (!product) {
-      return res.status(404).json({
-        message: "Product not found",
-      });
-    }
-
-    res.json(product);
-  } catch (error) {
-    console.log("Error:", error);
-    res.status(500).json({
-      message: error.message,
-    });
-  }
-});
-
-app.post("/upload", upload.single("image"), (req, res) => {
-  res.json({
-    filename: req.file.filename,
-  });
-});
-
-app.post("/products", auth, admin, async (req, res) => {
-  console.log("🔥 POST route reached");
-  console.log("Request body:", req.body);
-
-  try {
-    const product = await Product.create(req.body);
-
-    console.log("Product saved:", product);
-
-    res.status(201).json(product);
-  } catch (error) {
-    console.error("ERROR:", error);
-
-    res.status(500).json({
-      message: error.message,
-    });
-  }
-});
-
-app.put("/products/:id", auth, admin, async (req, res) => {
-  try {
-    const updatedProduct = await Product.findByIdAndUpdate(
-      req.params.id,
-
-      req.body,
-
-      { new: true },
-    );
-
-    if (!updatedProduct) {
-      return res.status(404).json({
-        message: "Product not found",
-      });
-    }
-
-    res.json(updatedProduct);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
-});
-
-app.delete("/products/:id", auth, admin, async (req, res) => {
-  try {
-    await Product.findByIdAndDelete(req.params.id);
-
-    res.json({
-      message: "Product deleted successfully",
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
-});
-
-app.post("/signup", async (req, res) => {
-  try {
-    const { name, email, password } = req.body;
-
-    // Check if user already exists
-    const existingUser = await User.findOne({ email });
-
-    if (existingUser) {
-      return res.status(400).json({
-        message: "User already exists",
-      });
-    }
-
-    // Hash the password
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    // Save the user
-    const user = await User.create({
-      name,
-      email,
-      password: hashedPassword,
-    });
-
-    res.status(201).json({
-      message: "User created successfully",
-      user,
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
-});
-
-app.post("/login", async (req, res) => {
-  try {
-    const { email, password } = req.body;
-
-    // Find user
-    const user = await User.findOne({ email });
-
-    if (!user) {
-      return res.status(400).json({
-        message: "Invalid email or password",
-      });
-    }
-
-    // Compare password
-    const isMatch = await bcrypt.compare(password, user.password);
-
-    if (!isMatch) {
-      return res.status(400).json({
-        message: "Invalid email or password",
-      });
-    }
-
-    // Generate JWT
-    const token = jwt.sign(
-      {
-        id: user._id,
-        role: user.role,
-      },
-
-      process.env.JWT_SECRET,
-
-      {
-        expiresIn: "1d",
-      },
-    );
-
-    res.json({
-      message: "Login successful",
-
-      token,
-
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      },
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
-});
-
-app.get("/orders", auth, async (req, res) => {
-  try {
-    const orders = await Order.find({ user: req.user.id });
-
-    res.json(orders);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
-});
-
-app.get("/admin/orders", auth, admin, async (req, res) => {
-  try {
-    const orders = await Order.find().populate("user", "name email");
-
-    res.json(orders);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
-});
-
-app.put("/admin/orders/:id", auth, admin, async (req, res) => {
-  try {
-    const { status } = req.body;
-
-    const order = await Order.findByIdAndUpdate(
-      req.params.id,
-      { status },
-      { new: true },
-    );
-
-    res.json(order);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
-});
-
-app.post("/orders", auth, async (req, res) => {
-  try {
-    const { items, total } = req.body;
-
-    const order = await Order.create({
-      user: req.user.id,
-      items,
-      total,
-    });
-
-    res.status(201).json({
-      message: "Order placed successfully",
-      order,
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
-});
-
-app.get("/orders/my", auth, async (req, res) => {
-  try {
-    const orders = await Order.find({
-      user: req.user.id,
-    }).sort({
-      createdAt: -1,
-    });
-
-    res.json(orders);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
-});
-
-app.get("/admin/dashboard", auth, admin, async (req, res) => {
-  try {
-    const totalProducts = await Product.countDocuments();
-
-    const totalOrders = await Order.countDocuments();
-
-    const pendingOrders = await Order.countDocuments({
-      status: "Pending",
-    });
-
-    const revenue = await Order.aggregate([
-      {
-        $group: {
-          _id: null,
-          total: {
-            $sum: "$total",
-          },
+const User = require("./models/user");
+const Order = require("./models/order");
+const auth = require("./middleware/auth");
+const admin = require("./middleware/admin");
+const { check, signed, quote, settle } = require("./checkout");
+const Image = mongoose.model("Image", { _id: String, data: Buffer });
+const root = path.resolve(__dirname, "..");
+const route = (fn) => (req, res, next) =>
+  Promise.resolve(fn(req, res)).catch(next);
+const text = (s, max = 120) =>
+  typeof s === "string" && s.trim().length > 0 && s.length <= max;
+const {
+  JWT_SECRET,
+  MONGO_URI,
+  RAZORPAY_KEY_ID: key,
+  RAZORPAY_KEY_SECRET: secret,
+  RAZORPAY_WEBHOOK_SECRET: webhook,
+} = process.env;
+function createApp(
+  gateway = key && secret && webhook
+    ? new Razorpay({ key_id: key, key_secret: secret })
+    : null,
+) {
+  const app = express();
+  if (process.env.TRUST_PROXY_HOPS)
+    app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS));
+  app.use(
+    helmet({
+      crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+      contentSecurityPolicy: {
+        directives: {
+          "script-src": ["'self'", "https://checkout.razorpay.com"],
+          "frame-src": ["https://*.razorpay.com"],
+          "connect-src": ["'self'", "https://*.razorpay.com"],
+          "img-src": ["'self'", "data:", "https://*.razorpay.com"],
+          "upgrade-insecure-requests":
+            process.env.NODE_ENV === "production" ? [] : null,
         },
       },
-    ]);
-
-    res.json({
-      products: totalProducts,
-      orders: totalOrders,
-      pending: pendingOrders,
-      revenue: revenue[0]?.total || 0,
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
-});
-
-app.post("/create-order", async (req, res) => {
-  console.log("Checkout Request:", JSON.stringify(req.body, null, 2));
-  try {
-    const { items } = req.body;
-
-    if (!items || items.length === 0) {
-      return res.status(400).json({
-        message: "Cart is empty",
-      });
-    }
-
-    let total = 0;
-
-    for (const item of items) {
-      const product = await Product.findById(item.id);
-
-      if (!product) {
-        return res.status(404).json({
-          message: `Product not found: ${item.id}`,
-        });
+    }),
+  );
+  app.get("/health", (_, res) =>
+    res
+      .status(mongoose.connection.readyState === 1 ? 200 : 503)
+      .json({
+        connected: mongoose.connection.readyState === 1,
+        checkout: Boolean(gateway),
+      }),
+  );
+  for (const dir of ["css", "images", "js", "uploads"])
+    app.use(
+      "/" + dir,
+      express.static(path.join(dir === "uploads" ? __dirname : root, dir), {
+        index: false,
+      }),
+    );
+  app.get("/", (_, res) => res.sendFile(path.join(root, "index.html")));
+  app.get(/^\/[a-z-]+\.html$/, (req, res) =>
+    res.sendFile(path.join(root, req.path)),
+  );
+  app.get(
+    "/uploads/:name",
+    route(async (req, res) => {
+      const image = await Image.findById(req.params.name);
+      check(image, "Image not found", 404);
+      res.type("webp").send(image.data);
+    }),
+  );
+  app.post(
+    "/webhooks/razorpay",
+    express.raw({ type: "application/json" }),
+    route(async (req, res) => {
+      check(
+        Buffer.isBuffer(req.body) &&
+          signed(req.body, req.get("x-razorpay-signature"), webhook),
+        "Invalid webhook",
+        400,
+      );
+      const event = JSON.parse(req.body);
+      if (event.event === "payment.captured") {
+        const p = event.payload.payment.entity;
+        check(typeof p.order_id === "string");
+        await settle(p.order_id, p);
       }
-
-      total += product.price * item.quantity;
-    }
-
-    const options = {
-      amount: total * 100, // paise
-      currency: "INR",
-      receipt: "receipt_" + Date.now(),
+      res.sendStatus(200);
+    }),
+  );
+  app.use(express.json({ limit: "32kb" }));
+  app.use((req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+  });
+  app.use(
+    ["/login", "/signup", "/create-order", "/upload"],
+    rateLimit({
+      windowMs: 60000,
+      limit: 20,
+      message: { message: "Please wait a minute before retrying." },
+    }),
+  );
+  app.param("id", (req, res, next) =>
+    mongoose.isObjectIdOrHexString(req.params.id)
+      ? next()
+      : res.status(400).json({ message: "Invalid ID" }),
+  );
+  app.get(
+    "/products",
+    route(async (req, res) => res.json(await Product.find().sort({ _id: -1 }))),
+  );
+  app.get(
+    "/products/:id",
+    route(async (req, res) => {
+      const product = await Product.findById(req.params.id);
+      check(product, "Product not found", 404);
+      res.json(product);
+    }),
+  );
+  const upload = multer({
+    limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 0 },
+  });
+  app.post(
+    "/upload",
+    auth,
+    admin,
+    upload.single("image"),
+    route(async (req, res) => {
+      check(req.file, "Choose an image");
+      let data;
+      try {
+        const image = sharp(req.file.buffer, { limitInputPixels: 25000000 });
+        check(
+          ["jpeg", "png", "webp"].includes((await image.metadata()).format),
+        );
+        data = await image
+          .rotate()
+          .resize({ width: 1600, withoutEnlargement: true })
+          .webp()
+          .toBuffer();
+      } catch {
+        check(false, "Choose a valid JPEG, PNG or WebP image.");
+      }
+      const filename = crypto.randomUUID() + ".webp";
+      await Image.create({ _id: filename, data });
+      res.json({ filename });
+    }),
+  );
+  function productFields({
+    name,
+    category,
+    image,
+    description = "",
+    price,
+    stock,
+  }) {
+    check(
+      text(name) &&
+        text(category) &&
+        text(image) &&
+        /^[\w -]+\.(png|jpe?g|webp)$/i.test(image) &&
+        typeof description === "string" &&
+        description.length <= 4000,
+      "Check the product details and image.",
+    );
+    check(
+      Number.isSafeInteger(price) &&
+        price > 0 &&
+        Number.isSafeInteger(stock) &&
+        stock >= 0,
+      "Enter whole rupees and a non-negative stock count.",
+    );
+    return {
+      name: name.trim(),
+      category: category.trim(),
+      image,
+      description,
+      price,
+      stock,
     };
-
-    const order = await razorpay.orders.create(options);
-
-    res.json({
-      order,
-      total,
-    });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      message: "Unable to create order",
-    });
   }
-});
-
-app.post("/verify-payment", auth, async (req, res) => {
-  try {
-    const {
-      razorpay_order_id,
-      razorpay_payment_id,
-      razorpay_signature,
-      items,
-    } = req.body;
-
-    const body = razorpay_order_id + "|" + razorpay_payment_id;
-
-    const expectedSignature = crypto
-      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
-      .update(body.toString())
-      .digest("hex");
-
-    if (expectedSignature !== razorpay_signature) {
-      return res.status(400).json({
-        success: false,
-        message: "Payment verification failed",
+  app.post(
+    "/products",
+    auth,
+    admin,
+    route(async (req, res) =>
+      res.status(201).json(await Product.create(productFields(req.body))),
+    ),
+  );
+  app.put(
+    "/products/:id",
+    auth,
+    admin,
+    route(async (req, res) => {
+      check(
+        Number.isSafeInteger(req.body.previousStock),
+        "Refresh the product before editing.",
+      );
+      const updated = await Product.findOneAndUpdate(
+        { _id: req.params.id, stock: req.body.previousStock },
+        productFields(req.body),
+        { returnDocument: "after", runValidators: true },
+      );
+      check(updated, "Product changed. Refresh before editing.", 409);
+      res.json(updated);
+    }),
+  );
+  app.delete(
+    "/products/:id",
+    auth,
+    admin,
+    route(async (req, res) => {
+      check(
+        await Product.findByIdAndDelete(req.params.id),
+        "Product not found",
+        404,
+      );
+      res.json({ message: "Product deleted" });
+    }),
+  );
+  function credentials({ email, password }) {
+    check(
+      text(email, 254) &&
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) &&
+        text(password, 256),
+      "Enter a valid email and password.",
+    );
+    return email.trim().toLowerCase();
+  }
+  app.post(
+    "/signup",
+    route(async (req, res) => {
+      const email = credentials(req.body),
+        { name, password } = req.body;
+      check(
+        text(name) && password.length >= 8 && Buffer.byteLength(password) <= 72,
+        "Enter a name and a password of at least 8 characters and at most 72 bytes.",
+      );
+      check(
+        !(await User.exists({ email }).collation({
+          locale: "en",
+          strength: 2,
+        })),
+        "Account already exists.",
+        409,
+      );
+      await User.create({
+        name: name.trim(),
+        email,
+        password: await bcrypt.hash(password, 12),
       });
-    }
-
-    let total = 0;
-
-    for (const item of items) {
-      const product = await Product.findById(item.id);
-
-      if (!product) {
-        return res.status(404).json({
-          success: false,
-          message: "Product not found",
-        });
-      }
-
-      total += product.price * item.quantity;
-    }
-
-    const order = await Order.create({
-      user: req.user.id,
-      items,
-      total,
-      status: "Paid",
-      paymentId: razorpay_payment_id,
-    });
-
-    res.json({
-      success: true,
-      order,
-    });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-app.use((req, res) => {
-  console.log("Unknown route:", req.method, req.url);
-  res.status(404).send("Route not found");
-});
-
-connectDB();
-
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+      res.status(201).json({ message: "Account created" });
+    }),
+  );
+  app.post(
+    "/login",
+    route(async (req, res) => {
+      const email = credentials(req.body);
+      const user = await User.findOne({ email }).collation({
+        locale: "en",
+        strength: 2,
+      });
+      check(
+        user && (await bcrypt.compare(req.body.password, user.password)),
+        "Invalid email or password",
+        401,
+      );
+      const { id, name, role } = user;
+      res.json({
+        token: jwt.sign({ id, role }, JWT_SECRET, { expiresIn: "1d" }),
+        user: { id, name, email: user.email, role },
+      });
+    }),
+  );
+  app.get(
+    ["/orders", "/orders/my"],
+    auth,
+    route(async (req, res) =>
+      res.json(await Order.find({ user: req.user.id }).sort({ createdAt: -1 })),
+    ),
+  );
+  app.get(
+    "/admin/orders",
+    auth,
+    admin,
+    route(async (req, res) =>
+      res.json(
+        await Order.find()
+          .sort({ createdAt: -1 })
+          .populate("user", "name email"),
+      ),
+    ),
+  );
+  app.put(
+    "/admin/orders/:id",
+    auth,
+    admin,
+    route(async (req, res) => {
+      const { status } = req.body;
+      const previous = {
+        Processing: "Paid",
+        Shipped: "Processing",
+        Delivered: "Shipped",
+      };
+      check(
+        typeof status === "string" && Object.hasOwn(previous, status),
+        "Invalid status",
+      );
+      const order = await Order.findOneAndUpdate(
+        { _id: req.params.id, status: previous[status], paidAt: { $ne: null } },
+        { status },
+        { returnDocument: "after", runValidators: true },
+      );
+      check(order, "Check the payment and current order status.", 409);
+      res.json(order);
+    }),
+  );
+  app.get(
+    "/admin/dashboard",
+    auth,
+    admin,
+    route(async (req, res) => {
+      const [products, orders, pending, revenue] = await Promise.all([
+        Product.countDocuments(),
+        Order.countDocuments(),
+        Order.countDocuments({ status: "Pending" }),
+        Order.aggregate([
+          { $match: { paidAt: { $ne: null } } },
+          { $group: { _id: null, total: { $sum: "$total" } } },
+        ]),
+      ]);
+      res.json({ products, orders, pending, revenue: revenue[0]?.total || 0 });
+    }),
+  );
+  app.post(
+    "/create-order",
+    auth,
+    route(async (req, res) => {
+      check(gateway, "Online checkout is temporarily unavailable.", 503);
+      const snapshot = await quote(req.body);
+      check(
+        snapshot.total === req.body.total,
+        "Price changed. Refresh your bag before paying.",
+        409,
+      );
+      const order = await gateway.orders.create({
+        amount: snapshot.total * 100,
+        currency: "INR",
+        receipt: crypto.randomUUID(),
+      });
+      await Order.create({
+        ...snapshot,
+        user: req.user.id,
+        gatewayId: order.id,
+      });
+      res.json({ key, order });
+    }),
+  );
+  app.post(
+    "/verify-payment",
+    auth,
+    route(async (req, res) => {
+      check(gateway, "Payment verification unavailable.", 503);
+      const {
+        razorpay_order_id: id,
+        razorpay_payment_id: pid,
+        razorpay_signature: sig,
+      } = req.body;
+      check(
+        typeof id === "string" &&
+          typeof pid === "string" &&
+          /^pay_[a-zA-Z0-9]+$/.test(pid) &&
+          signed(id + "|" + pid, sig, secret),
+        "Invalid payment signature.",
+      );
+      check(
+        await Order.exists({ user: req.user.id, gatewayId: id }),
+        "Checkout not found",
+        404,
+      );
+      const payment = await gateway.payments.fetch(pid);
+      check(payment.id === pid);
+      res.json({ order: await settle(id, payment, req.user.id) });
+    }),
+  );
+  app.use((req, res) => res.status(404).json({ message: "Not found" }));
+  app.use((err, req, res, next) => {
+    if (err.code === 11000)
+      return res.status(409).json({ message: "Record already exists." });
+    if (err instanceof multer.MulterError)
+      return res.status(400).json({ message: "Upload one image up to 5 MB." });
+    const status =
+      err.httpStatus ||
+      ([400, 404, 413].includes(err.status) ? err.status : 500);
+    if (status === 500)
+      console.error("Request failed", req.method, req.route?.path, err.name);
+    res
+      .status(status)
+      .json({
+        message: err.httpStatus
+          ? err.message
+          : "Request failed. Please try again.",
+      });
+  });
+  return app;
+}
+async function start() {
+  if (!MONGO_URI || !JWT_SECRET || JWT_SECRET.length < 32)
+    throw Error("Missing database URI or signing key");
+  await mongoose.connect(MONGO_URI);
+  const hello = await mongoose.connection.db.admin().command({ hello: 1 });
+  if (!hello.setName && hello.msg !== "isdbgrid")
+    throw Error("MongoDB transactions required");
+  await Promise.all([User.init(), Order.init()]);
+  createApp().listen(process.env.PORT || 5000, () =>
+    console.log("Store ready"),
+  );
+}
+if (require.main === module)
+  start().catch((e) => {
+    console.error(
+      "Startup failed. Check MongoDB replica set, indexes and environment.",
+      e.name,
+    );
+    process.exit(1);
+  });
+module.exports = createApp;

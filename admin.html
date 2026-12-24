@@ -23,12 +23,12 @@
 
         <ul class="admin-menu">
             <li class="active">📦 Products</li>
-            <li>🛒 Orders</li>
-            <li>📊 Dashboard</li>
-            <li>⚙ Settings</li>
+            <li><a href="admin-orders.html">Orders</a></li>
+            <li><a href="admin-dashboard.html">Dashboard</a></li>
+            <li><a href="shop.html">Storefront</a></li>
         </ul>
 
-        <button onclick="logout()" class="logout-btn">
+        <button id="logoutBtn" class="logout-btn">
             Logout
         </button>
 
@@ -52,7 +52,7 @@
 
             <div class="stat-card">
                 <h3>Categories</h3>
-                <span>3</span>
+                <span id="categoryCount">0</span>
             </div>
 
             <div class="stat-card">
@@ -66,7 +66,7 @@
 
         <section class="admin-card">
 
-            <h2>Add Product</h2>
+            <h2 id="formTitle">Add Product</h2>
 
             <form id="productForm">
 
@@ -138,7 +138,7 @@
                     Save Product
                 </button>
 
-            </form>
+            <button type="button" id="resetProductFormBtn">Clear</button></form>
 
         </section>
 

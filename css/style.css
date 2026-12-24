@@ -1519,3 +1519,46 @@ nav a:hover::after, nav a.active::after {
     .hero h1 { font-size: 2.2rem; }
     .category-card { height: 350px; }
 }
+/* Shopping and account controls */
+.filters, .admin-menu, .admin-stats, #stats, #productList>div {
+ display:flex; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1.5rem;
+}
+.filters {color:var(--color-maroon);font-size:.9rem}
+.filters input {accent-color:var(--color-maroon)}
+#results {margin-left:auto}
+.wishlist-btn {font-size:1.45rem}
+.inventory {color:#71512a;font-size:.9rem;margin: .7rem 0}
+.description {white-space:pre-line; overflow-wrap:anywhere}
+.save-detail {background:transparent;color:var(--color-maroon);padding:1rem 0}
+button:disabled {opacity:.55;cursor:not-allowed}
+:focus-visible {outline:3px solid #b88634!important;outline-offset:3px}
+.empty {grid-column:1/-1;text-align:center;padding:3rem 0}
+.empty a,.filters a,.manage a,#paymentMessage a {text-decoration:underline}
+#delivery label {margin-top:1rem}
+#promoCodeInput,.order-summary-card,.cart-table-card,.product-details-content,.search-box {min-width:0}
+.manage, .admin-layout {max-width:1050px;margin:auto;padding:4vw;overflow-wrap:anywhere}
+.manage header {position:static;box-shadow:none}
+.manage h1,.admin-layout h1 {margin:1rem 0}
+.order-card,.admin-card,.dashboard-card,.profile-card,.stat-card {padding:1.4rem;margin:1rem 0;background:white;border:1px solid var(--color-border);border-radius:12px}
+.manage button,.admin-layout button {display:block;background:var(--color-maroon);color:white;padding:.7rem 1rem;border-radius:6px;margin:.5rem 0}
+.admin-logo img {width:75px}
+.admin-sidebar,.admin-logo {display:flex;align-items:center;gap:1rem;justify-content:space-between;flex-wrap:wrap}
+.admin-menu {margin:0}
+.admin-layout input,.admin-layout textarea {padding:.65rem;border:1px solid var(--color-border);width:100%;margin-bottom:1rem}
+.form-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));column-gap:1rem}
+#productList span {flex:1;overflow-wrap:anywhere}
+@media(max-width:720px){
+ .toolbar-right,.search-box {width:100%;flex-wrap:wrap;flex:auto;max-width:none}
+ .toolbar-right select {flex:1;min-width:0;padding:10px 5px;font-size:.8rem}
+ .shop-toolbar {padding:14px;margin-bottom:18px}
+ .category-grid,.container>div[style*="grid-template-columns:1fr 1fr"] {grid-template-columns:1fr!important}
+ .nav-icons {gap:6px}
+ .cart-table-card,.order-summary-card {padding:14px}
+ .product-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .product-image {height:53vw}
+ .product-info {padding:10px}
+ .product-info h3 {font-size:1rem;overflow-wrap:anywhere}
+ .product-info .add-cart {padding:10px 4px;font-size:.8rem}
+ .hero-buttons {flex-wrap:wrap}
+ .main-image-box {height:110vw}
+}

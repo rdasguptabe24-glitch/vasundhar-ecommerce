@@ -1,198 +1,136 @@
-/* ==========================================================================
-   PRODUCTS CATALOG & FILTER LOGIC
-   ========================================================================== */
-
-const FALLBACK_PRODUCTS = [
-    {
-        _id: "1",
-        name: "Kardani Jamdani (Blush Pink)",
-        category: "Saree",
-        price: 2925,
-        originalPrice: 3250,
-        image: "KJ Pink AI model.jpeg",
-        rating: 4.9,
-        reviewsCount: 48,
-        badge: "BESTSELLER"
-    },
-    {
-        _id: "2",
-        name: "Kardani Jamdani (Lemon Yellow)",
-        category: "Saree",
-        price: 2925,
-        originalPrice: 3250,
-        image: "KJ Yellow AI model.jpeg",
-        rating: 4.8,
-        reviewsCount: 35,
-        badge: "NEW"
-    },
-    {
-        _id: "3",
-        name: "Banarasi Royal Silk Saree",
-        category: "Saree",
-        price: 4499,
-        originalPrice: 5999,
-        image: "Saree.jpg",
-        rating: 5.0,
-        reviewsCount: 52,
-        badge: "LIMITED"
-    },
-    {
-        _id: "4",
-        name: "Chanderi Handblocked Kurti Set",
-        category: "Kurti",
-        price: 1899,
-        originalPrice: 2499,
-        image: "kurti.jpg",
-        rating: 4.7,
-        reviewsCount: 29,
-        badge: "TRENDING"
-    },
-    {
-        _id: "5",
-        name: "Kundan & Temple Pearl Necklace Set",
-        category: "Jewellery",
-        price: 1499,
-        originalPrice: 1999,
-        image: "Jewellery.jpg",
-        rating: 4.9,
-        reviewsCount: 18,
-        badge: "HOT"
-    },
-    {
-        _id: "6",
-        name: "Handcrafted Zardosi Velvet Lehenga",
-        category: "Lehenga",
-        price: 8999,
-        originalPrice: 11999,
-        image: "Saree.jpg",
-        rating: 5.0,
-        reviewsCount: 14,
-        badge: "EXCLUSIVE"
-    }
-];
-
-let allProducts = [...FALLBACK_PRODUCTS];
-
-document.addEventListener("DOMContentLoaded", () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const selectedCategory = urlParams.get("category");
-
-    const searchInput = document.getElementById("searchInput");
-    const categoryFilter = document.getElementById("categoryFilter");
-    const sortProducts = document.getElementById("sortProducts");
-
-    if (categoryFilter && selectedCategory) {
-        categoryFilter.value = selectedCategory;
-    }
-
-    fetchProductsFromAPI();
-
-    // Event Listeners for Filters
-    if (searchInput) searchInput.addEventListener("input", filterAndRenderProducts);
-    if (categoryFilter) categoryFilter.addEventListener("change", filterAndRenderProducts);
-    if (sortProducts) sortProducts.addEventListener("change", filterAndRenderProducts);
-});
-
-function fetchProductsFromAPI() {
-    fetch("https://vasundhar-ecommerce-production.up.railway.app/products")
-        .then(res => res.json())
-        .then(data => {
-            if (Array.isArray(data) && data.length > 0) {
-                // Map backend items to consistent schema
-                const apiItems = data.map(item => ({
-                    _id: item._id,
-                    name: item.name,
-                    category: item.category || "Ethnic Wear",
-                    price: Number(item.price),
-                    originalPrice: Math.round(Number(item.price) * 1.15),
-                    image: item.image ? `https://vasundhar-ecommerce-production.up.railway.app/uploads/${item.image}` : "Saree.jpg",
-                    rating: 4.8,
-                    reviewsCount: 24,
-                    badge: "POPULAR"
-                }));
-                allProducts = [...apiItems, ...FALLBACK_PRODUCTS];
-            }
-            filterAndRenderProducts();
-        })
-        .catch(err => {
-            console.log("Using rich fallback products catalog:", err);
-            filterAndRenderProducts();
-        });
+const params = new URLSearchParams(location.search);
+const saved = new Set(JSON.parse(localStorage.getItem("wishlist") || "[]"));
+const grid = document.querySelector(
+  "#productContainer, #featuredProducts, #relatedProductsGrid",
+);
+const details = document.querySelector("#productDetails");
+const search = document.querySelector("#searchInput");
+const category = document.querySelector("#categoryFilter");
+const sort = document.querySelector("#sortProducts");
+const wished = document.querySelector("#savedOnly");
+const available = document.querySelector("#availableOnly");
+const count = document.querySelector("#results");
+let catalog = [];
+function renderProduct(p, detail = false) {
+  const node = document.createElement(detail ? "div" : "article");
+  node.className = detail ? "product-detail-grid" : "product-card";
+  const url = "product.html?id=" + encodeURIComponent(p._id);
+  node.innerHTML = `
+ <a class="${detail ? "main-image-box" : "product-image"}" href="${url}"><img loading="${detail ? "eager" : "lazy"}"></a>
+ <div class="${detail ? "product-details-content" : "product-info"}">
+ <p class="product-category"></p>
+ ${detail ? "<h1></h1>" : `<h3><a href="${url}"></a></h3>`}
+ <div class="price-row"><span class="new-price"></span></div>
+ <p class="description"></p>
+ <p class="inventory"></p>
+ <button class="add-cart">Add to bag</button>
+ <button class="${detail ? "save-detail" : "wishlist-btn"}" aria-label="Save to wishlist"></button>
+ </div>`;
+  const img = node.querySelector("img");
+  img.src = "/uploads/" + encodeURIComponent(p.image);
+  img.alt = p.name;
+  img.onerror = () => {
+    img.onerror = null;
+    img.src = "images/VASUNDHARA.jpeg";
+  };
+  node.querySelector(".product-category").textContent = p.category;
+  node.querySelector("h1,h3 a").textContent = p.name;
+  node.querySelector(".new-price").textContent =
+    "₹" + p.price.toLocaleString("en-IN");
+  if (detail) node.querySelector(".description").textContent = p.description;
+  node.querySelector(".inventory").textContent =
+    p.stock > 0
+      ? p.stock < 4
+        ? `Only ${p.stock} left`
+        : "In stock"
+      : "Sold out";
+  const add = node.querySelector(".add-cart");
+  add.disabled = !(p.stock > 0);
+  add.onclick = () => addToCart({ ...p, image: img.src });
+  const save = node.querySelector("[aria-label]");
+  function mark() {
+    const on = saved.has(p._id);
+    save.classList.toggle("active", on);
+    save.setAttribute("aria-pressed", on);
+    save.textContent = detail
+      ? on
+        ? "♥ Saved"
+        : "♡ Save for later"
+      : on
+        ? "♥"
+        : "♡";
+  }
+  mark();
+  save.onclick = () => {
+    if (saved.has(p._id)) saved.delete(p._id);
+    else saved.add(p._id);
+    localStorage.setItem("wishlist", JSON.stringify([...saved]));
+    mark();
+    if (wished?.checked) render();
+  };
+  return node;
 }
-
-function filterAndRenderProducts() {
-    const searchInput = document.getElementById("searchInput");
-    const categoryFilter = document.getElementById("categoryFilter");
-    const sortProducts = document.getElementById("sortProducts");
-    const productGrid = document.getElementById("productContainer");
-
-    if (!productGrid) return;
-
-    const searchText = searchInput ? searchInput.value.toLowerCase().trim() : "";
-    const category = categoryFilter ? categoryFilter.value : "All";
-    const sortBy = sortProducts ? sortProducts.value : "featured";
-
-    let filtered = allProducts.filter(p => {
-        const matchesSearch = p.name.toLowerCase().includes(searchText) || p.category.toLowerCase().includes(searchText);
-        const matchesCategory = category === "All" || p.category.toLowerCase() === category.toLowerCase();
-        return matchesSearch && matchesCategory;
-    });
-
-    // Sorting
-    if (sortBy === "low-high") {
-        filtered.sort((a, b) => a.price - b.price);
-    } else if (sortBy === "high-low") {
-        filtered.sort((a, b) => b.price - a.price);
-    } else if (sortBy === "rating") {
-        filtered.sort((a, b) => b.rating - a.rating);
-    }
-
-    if (filtered.length === 0) {
-        productGrid.innerHTML = `
-            <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--color-text-muted);">
-                <i class="fa-solid fa-magnifying-glass" style="font-size: 3rem; color: var(--color-gold); margin-bottom: 16px;"></i>
-                <h3 style="font-size: 1.5rem; color: var(--color-maroon-dark);">No Products Found</h3>
-                <p>Try searching for a different keyword or resetting your category filter.</p>
-            </div>
-        `;
-        return;
-    }
-
-    productGrid.innerHTML = filtered.map(product => {
-        let imageSrc = product.image;
-        if (!imageSrc.startsWith("http") && !imageSrc.startsWith("images/")) {
-            imageSrc = `images/${imageSrc}`;
-        }
-
-        const discountPercent = product.originalPrice 
-            ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-            : 10;
-
-        return `
-            <div class="product-card">
-                ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ''}
-                <button class="wishlist-btn" onclick="this.classList.toggle('active')" title="Save to Wishlist">
-                    <i class="fa-regular fa-heart"></i>
-                </button>
-                <div class="product-image">
-                    <img src="${imageSrc}" alt="${product.name}" onerror="this.src='images/Saree.jpg'">
-                </div>
-                <div class="product-info">
-                    <p class="product-category">${product.category}</p>
-                    <h3><a href="product.html?id=${product._id}">${product.name}</a></h3>
-                    <div class="product-rating">
-                        ★★★★★ <span>(${product.rating})</span>
-                    </div>
-                    <div class="price-row">
-                        <span class="new-price">₹${product.price.toLocaleString('en-IN')}</span>
-                        ${product.originalPrice ? `<span class="old-price">₹${product.originalPrice.toLocaleString('en-IN')}</span>` : ''}
-                        <span class="discount-tag">${discountPercent}% OFF</span>
-                    </div>
-                    <button class="add-cart" onclick="addToCart({id:'${product._id}', name:'${product.name.replace(/'/g, "\\'")}', price:${product.price}, image:'${product.image}', category:'${product.category}'})">
-                        <i class="fa-solid fa-bag-shopping"></i> Add to Bag
-                    </button>
-                </div>
-            </div>
-        `;
-    }).join("");
+function render() {
+  let list = catalog.slice();
+  if (search) {
+    const q = search.value.trim().toLowerCase();
+    list = list.filter(
+      (p) =>
+        (!wished.checked || saved.has(p._id)) &&
+        (!available.checked || p.stock > 0) &&
+        (category.value === "All" || category.value === p.category) &&
+        [p.name, p.description, p.category].join(" ").toLowerCase().includes(q),
+    );
+    if (sort.value !== "featured")
+      list.sort(
+        (a, b) => (a.price - b.price) * (sort.value === "low-high" ? 1 : -1),
+      );
+    count.textContent = list.length + " item" + (list.length === 1 ? "" : "s");
+  } else {
+    list = list
+      .filter((p) => p._id !== params.get("id") && p.stock > 0)
+      .slice(0, 4);
+    if (details) grid.closest("section").hidden = !list.length;
+  }
+  grid.replaceChildren(...list.map((p) => renderProduct(p)));
+  if (!list.length)
+    grid.innerHTML =
+      '<p class="empty">No pieces to show. <a href="shop.html">View all collections</a></p>';
 }
+async function load() {
+  grid.textContent = "Loading collection…";
+  try {
+    const response = await fetch("/products");
+    if (!response.ok) throw Error();
+    catalog = await response.json();
+    if (details) {
+      const p = catalog.find((p) => p._id === params.get("id"));
+      if (p) {
+        details.replaceChildren(renderProduct(p, true));
+        document.title = p.name + " | Vasundhara";
+      } else
+        details.innerHTML =
+          '<h1>Item unavailable</h1><a href="shop.html">Back to the shop</a>';
+    }
+    if (search) {
+      const categories = new Set(
+        [...catalog.map((p) => p.category), params.get("category")].filter(
+          Boolean,
+        ),
+      );
+      category.replaceChildren(new Option("All categories", "All"));
+      for (const value of categories) category.add(new Option(value, value));
+      category.value = params.get("category") || "All";
+      wished.checked = params.has("saved");
+      for (const control of [search, sort, category, wished, available])
+        control.oninput = render;
+    }
+    render();
+  } catch {
+    if (details) details.textContent = "Product details unavailable.";
+    grid.innerHTML =
+      '<p class="empty">Collection unavailable. <button>Try again</button></p>';
+    grid.querySelector("button").onclick = load;
+  }
+}
+load();

@@ -6,6 +6,7 @@ if (!token) {
 
 function logout() {
   localStorage.removeItem("token");
+  localStorage.removeItem("role");
   localStorage.removeItem("user");
 
   window.location.href = "login.html";
@@ -13,13 +14,14 @@ function logout() {
 
 async function loadDashboard() {
   try {
-    const response = await fetch("https://vasundhar-ecommerce-production.up.railway.app/admin/dashboard", {
+    const response = await fetch("/admin/dashboard", {
       headers: {
         Authorization: "Bearer " + token,
       },
     });
 
     const data = await response.json();
+    if (!response.ok) throw Error(data.message);
 
     document.getElementById("stats").innerHTML = `
         <div class="dashboard-card">
@@ -38,13 +40,15 @@ async function loadDashboard() {
         </div>
 
         <div class="dashboard-card">
-            <h2>Total Revenue</h2>
+            <h2>Captured payments</h2>
             <h1>₹${data.revenue}</h1>
         </div>
     `;
   } catch (error) {
-    console.error(error);
+    document.getElementById("stats").textContent = error.message;
   }
 }
 
 loadDashboard();
+
+document.getElementById("logoutBtn").addEventListener("click", logout);

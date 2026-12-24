@@ -16,7 +16,7 @@
 
     <!-- ANNOUNCEMENT BAR -->
     <div class="announcement-bar">
-        <span>✨ Festive Collection 2026 Live | Use Code <strong>ELEGANCE10</strong> for 10% OFF | Free Express Shipping on Orders Above ₹2,499</span>
+        <span>✨ Festive Collection 2026 Live | Use Code <strong>ELEGANCE10</strong> for 10% OFF | Free Express Shipping on Orders From ₹2,499</span>
     </div>
 
     <!-- HEADER -->
@@ -28,7 +28,7 @@
 
             <div class="logo">
                 <a href="index.html">
-                    <img src="images/VASUNDHARA.jpeg" alt="Vasundhara Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <img src="images/VASUNDHARA.jpeg" alt="Vasundhara Logo">
                     <div class="logo-text" style="display:none;">
                         VASUNDHARA
                         <span>TRADITIONAL ELEGANCE</span>
@@ -49,7 +49,7 @@
 
             <div class="nav-icons">
                 <a href="shop.html" class="icon-btn" title="Search"><i class="fa-solid fa-magnifying-glass"></i></a>
-                <a href="shop.html" class="icon-btn" title="Wishlist"><i class="fa-regular fa-heart"></i></a>
+                <a href="shop.html?saved" class="icon-btn" title="Wishlist"><i class="fa-regular fa-heart"></i></a>
                 <a href="login.html" class="icon-btn" title="Account"><i class="fa-regular fa-user"></i></a>
                 <a href="cart.html" class="icon-btn cart-icon" title="Bag" data-open-cart>
                     <i class="fa-solid fa-bag-shopping"></i>
@@ -63,7 +63,7 @@
     <section class="product-detail-container">
         <div class="container">
             <div id="productDetails">
-                <!-- Dynamically Rendered by js/product.js -->
+                <!-- Dynamically Rendered by js/products.js -->
                 <div style="text-align: center; padding: 60px 0;">
                     <i class="fa-solid fa-spinner fa-spin" style="font-size: 2.5rem; color: var(--color-gold);"></i>
                     <p style="margin-top: 12px; color: var(--color-text-muted);">Loading product details...</p>
@@ -110,6 +110,6 @@
     </footer>
 
     <script src="js/cart-drawer.js"></script>
-    <script src="js/product.js"></script>
+    <script src="js/products.js"></script>
 </body>
 </html>

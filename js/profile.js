@@ -4,14 +4,15 @@ if (!user) {
   window.location.href = "login.html";
 }
 
-document.getElementById("username").innerText = user.name;
+document.getElementById("username").innerText = user?.name;
 
-document.getElementById("email").innerText = user.email;
+document.getElementById("email").innerText = user?.email;
 
-document.getElementById("role").innerText = "Role : " + user.role;
+document.getElementById("role").innerText = "Role : " + user?.role;
 
 function logout() {
   localStorage.removeItem("token");
+  localStorage.removeItem("role");
 
   localStorage.removeItem("user");
 
@@ -19,3 +20,5 @@ function logout() {
 
   window.location.href = "login.html";
 }
+
+document.getElementById("logoutBtn").addEventListener("click", logout);

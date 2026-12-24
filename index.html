@@ -18,7 +18,7 @@
 
     <!-- ================= ANNOUNCEMENT BAR ================= -->
     <div class="announcement-bar">
-        <span>✨ Festive Collection 2026 Live | Use Code <strong>ELEGANCE10</strong> for 10% OFF | Free Express Shipping on Orders Above ₹2,499</span>
+        <span>✨ Festive Collection 2026 Live | Use Code <strong>ELEGANCE10</strong> for 10% OFF | Free Express Shipping on Orders From ₹2,499</span>
     </div>
 
     <!-- ================= HEADER & NAVIGATION ================= -->
@@ -30,7 +30,7 @@
 
             <div class="logo">
                 <a href="index.html">
-                    <img src="images/VASUNDHARA.jpeg" alt="Vasundhara Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <img src="images/VASUNDHARA.jpeg" alt="Vasundhara Logo">
                     <div class="logo-text" style="display:none;">
                         VASUNDHARA
                         <span>TRADITIONAL ELEGANCE</span>
@@ -53,7 +53,7 @@
                 <a href="shop.html" class="icon-btn" title="Search Products">
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </a>
-                <a href="shop.html" class="icon-btn" title="Wishlist">
+                <a href="shop.html?saved" class="icon-btn" title="Wishlist">
                     <i class="fa-regular fa-heart"></i>
                 </a>
                 <a href="login.html" class="icon-btn" title="Account Login">
@@ -80,7 +80,7 @@
                     Explore Collection <i class="fa-solid fa-arrow-right"></i>
                 </a>
                 <a href="#featured" class="btn-secondary">
-                    View Bestsellers
+                    New arrivals
                 </a>
             </div>
         </div>
@@ -93,28 +93,28 @@
                 <div class="trust-item">
                     <div class="trust-icon"><i class="fa-solid fa-certificate"></i></div>
                     <div class="trust-info">
-                        <h4>100% Authentic Handloom</h4>
-                        <p>Certified Silk Mark & Artisanal Heritage</p>
+                        <h4>Save your favourites</h4>
+                        <p>Keep a wishlist on this device</p>
                     </div>
                 </div>
                 <div class="trust-item">
                     <div class="trust-icon"><i class="fa-solid fa-truck-fast"></i></div>
                     <div class="trust-info">
-                        <h4>Express Worldwide Shipping</h4>
-                        <p>Fast & secure delivery across India & globally</p>
+                        <h4>Delivery across India</h4>
+                        <p>Free from ₹2,499</p>
                     </div>
                 </div>
                 <div class="trust-item">
                     <div class="trust-icon"><i class="fa-solid fa-rotate-left"></i></div>
                     <div class="trust-info">
-                        <h4>Easy 7-Day Returns</h4>
-                        <p>Hassle-free exchange & refund policy</p>
+                        <h4>Order tracking</h4>
+                        <p>See updates in My orders</p>
                     </div>
                 </div>
                 <div class="trust-item">
                     <div class="trust-icon"><i class="fa-solid fa-shield-halved"></i></div>
                     <div class="trust-info">
-                        <h4>100% Secure Checkout</h4>
+                        <h4>Online checkout</h4>
                         <p>Razorpay & encrypted payment options</p>
                     </div>
                 </div>
@@ -166,122 +166,13 @@
     <section class="products" id="featured">
         <div class="container">
             <div class="section-title">
-                <span class="tag">Handpicked Bestsellers</span>
+                <span class="tag">New arrivals</span>
                 <h2>Featured Masterpieces</h2>
                 <p>Explore our most coveted traditional creations woven by master weavers.</p>
             </div>
 
-            <div class="product-grid">
-                <!-- Product Card 1 -->
-                <div class="product-card">
-                    <span class="product-badge">BESTSELLER</span>
-                    <button class="wishlist-btn" onclick="this.classList.toggle('active')" title="Save to Wishlist">
-                        <i class="fa-regular fa-heart"></i>
-                    </button>
-                    <div class="product-image">
-                        <img src="images/KJ Pink AI model.jpeg" alt="Kardani Jamdani Pink Saree">
-                    </div>
-                    <div class="product-info">
-                        <p class="product-category">Premium Jamdani Saree</p>
-                        <h3><a href="product.html?id=1">Kardani Jamdani (Blush Pink)</a></h3>
-                        <div class="product-rating">
-                            ★★★★★
-                            <span>(48 Reviews)</span>
-                        </div>
-                        <div class="price-row">
-                            <span class="new-price">₹2,925</span>
-                            <span class="old-price">₹3,250</span>
-                            <span class="discount-tag">10% OFF</span>
-                        </div>
-                        <button class="add-cart" onclick="addToCart({id:'1', name:'Kardani Jamdani (Blush Pink)', price:2925, image:'KJ Pink AI model.jpeg', category:'Saree'})">
-                            <i class="fa-solid fa-bag-shopping"></i> Add to Bag
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Product Card 2 -->
-                <div class="product-card">
-                    <span class="product-badge">NEW</span>
-                    <button class="wishlist-btn" onclick="this.classList.toggle('active')" title="Save to Wishlist">
-                        <i class="fa-regular fa-heart"></i>
-                    </button>
-                    <div class="product-image">
-                        <img src="images/KJ Yellow AI model.jpeg" alt="Kardani Jamdani Yellow Saree">
-                    </div>
-                    <div class="product-info">
-                        <p class="product-category">Premium Jamdani Saree</p>
-                        <h3><a href="product.html?id=2">Kardani Jamdani (Lemon Yellow)</a></h3>
-                        <div class="product-rating">
-                            ★★★★★
-                            <span>(35 Reviews)</span>
-                        </div>
-                        <div class="price-row">
-                            <span class="new-price">₹2,925</span>
-                            <span class="old-price">₹3,250</span>
-                            <span class="discount-tag">10% OFF</span>
-                        </div>
-                        <button class="add-cart" onclick="addToCart({id:'2', name:'Kardani Jamdani (Lemon Yellow)', price:2925, image:'KJ Yellow AI model.jpeg', category:'Saree'})">
-                            <i class="fa-solid fa-bag-shopping"></i> Add to Bag
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Product Card 3 -->
-                <div class="product-card">
-                    <span class="product-badge">LIMITED</span>
-                    <button class="wishlist-btn" onclick="this.classList.toggle('active')" title="Save to Wishlist">
-                        <i class="fa-regular fa-heart"></i>
-                    </button>
-                    <div class="product-image">
-                        <img src="images/Saree.jpg" alt="Banarasi Royal Silk Saree">
-                    </div>
-                    <div class="product-info">
-                        <p class="product-category">Handloom Silk Saree</p>
-                        <h3><a href="product.html?id=3">Banarasi Royal Silk Saree</a></h3>
-                        <div class="product-rating">
-                            ★★★★★
-                            <span>(52 Reviews)</span>
-                        </div>
-                        <div class="price-row">
-                            <span class="new-price">₹4,499</span>
-                            <span class="old-price">₹5,999</span>
-                            <span class="discount-tag">25% OFF</span>
-                        </div>
-                        <button class="add-cart" onclick="addToCart({id:'3', name:'Banarasi Royal Silk Saree', price:4499, image:'Saree.jpg', category:'Saree'})">
-                            <i class="fa-solid fa-bag-shopping"></i> Add to Bag
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Product Card 4 -->
-                <div class="product-card">
-                    <span class="product-badge">TRENDING</span>
-                    <button class="wishlist-btn" onclick="this.classList.toggle('active')" title="Save to Wishlist">
-                        <i class="fa-regular fa-heart"></i>
-                    </button>
-                    <div class="product-image">
-                        <img src="images/kurti.jpg" alt="Chanderi Handblocked Kurti Set">
-                    </div>
-                    <div class="product-info">
-                        <p class="product-category">Festive Kurti Set</p>
-                        <h3><a href="product.html?id=4">Chanderi Handblocked Kurti Set</a></h3>
-                        <div class="product-rating">
-                            ★★★★★
-                            <span>(29 Reviews)</span>
-                        </div>
-                        <div class="price-row">
-                            <span class="new-price">₹1,899</span>
-                            <span class="old-price">₹2,499</span>
-                            <span class="discount-tag">24% OFF</span>
-                        </div>
-                        <button class="add-cart" onclick="addToCart({id:'4', name:'Chanderi Handblocked Kurti Set', price:1899, image:'kurti.jpg', category:'Kurti'})">
-                            <i class="fa-solid fa-bag-shopping"></i> Add to Bag
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div style="text-align: center; margin-top: 48px;">
+            <div class="product-grid" id="featuredProducts"></div>
+<div style="text-align: center; margin-top: 48px;">
                 <a href="shop.html" class="btn-primary">
                     View Entire Collection <i class="fa-solid fa-arrow-right"></i>
                 </a>
@@ -310,71 +201,6 @@
         </div>
     </section>
 
-    <!-- ================= SPECIAL OFFER BANNER ================= -->
-    <section class="offers">
-        <div class="container">
-            <div class="offer-box">
-                <h2>✨ Festive Celebration Offer</h2>
-                <h3>Buy 2 Handcrafted Sarees & Get 1 Kurti FREE</h3>
-                <p>Elevate your wardrobe with authentic traditional attire. Limited time offer valid while stocks last.</p>
-                <a href="shop.html" class="btn-primary">
-                    Claim Offer Now <i class="fa-solid fa-arrow-right"></i>
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- ================= REVIEWS SECTION ================= -->
-    <section class="reviews">
-        <div class="container">
-            <div class="section-title">
-                <span class="tag">Loved by Thousands</span>
-                <h2>What Our Patrons Say</h2>
-                <p>Real stories from women who celebrate every occasion in Vasundhara.</p>
-            </div>
-
-            <div class="review-container">
-                <div class="review-card">
-                    <div class="review-stars">★★★★★</div>
-                    <p>"The Jamdani saree exceeded my expectations! The drape is ethereal, and the intricate weaving shows supreme craftsmanship."</p>
-                    <div class="reviewer-name">
-                        Priya Sharma <span class="verified-badge"><i class="fa-solid fa-circle-check"></i> Verified Buyer</span>
-                    </div>
-                </div>
-
-                <div class="review-card">
-                    <div class="review-stars">★★★★★</div>
-                    <p>"Prompt delivery and beautiful luxury packaging. The customer support team was incredibly helpful in guiding me on silk care."</p>
-                    <div class="reviewer-name">
-                        Sneha Gupta <span class="verified-badge"><i class="fa-solid fa-circle-check"></i> Verified Buyer</span>
-                    </div>
-                </div>
-
-                <div class="review-card">
-                    <div class="review-stars">★★★★★</div>
-                    <p>"Purchased for my sister's wedding. Everyone complimented the royal color and fine golden border details. Truly magnificent!"</p>
-                    <div class="reviewer-name">
-                        Ananya Roy <span class="verified-badge"><i class="fa-solid fa-circle-check"></i> Verified Buyer</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ================= NEWSLETTER SECTION ================= -->
-    <section class="newsletter">
-        <div class="container">
-            <div class="newsletter-content">
-                <h2>Join The Vasundhara Circle</h2>
-                <p>Subscribe to receive private previews of new collections, festive offers, and styling guides.</p>
-                <form class="newsletter-form" onsubmit="event.preventDefault(); showToast('Thank you for subscribing to Vasundhara!'); this.reset();">
-                    <input type="email" placeholder="Enter your email address" required>
-                    <button class="btn-primary" type="submit">Subscribe</button>
-                </form>
-            </div>
-        </div>
-    </section>
-
     <!-- ================= FOOTER ================= -->
     <footer class="footer">
         <div class="container">
@@ -384,12 +210,7 @@
                     <p>
                         Timeless elegance in every thread. Celebrating India's rich artisanal heritage through handloom sarees, designer kurtis, and regal ethnic wear.
                     </p>
-                    <div class="social-icons">
-                        <a href="#" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                        <a href="#" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-                        <a href="#" title="Pinterest"><i class="fa-brands fa-pinterest-p"></i></a>
-                        <a href="#" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
-                    </div>
+                    <div></div>
                 </div>
 
                 <div class="footer-column">
@@ -415,11 +236,9 @@
                 <div class="footer-column">
                     <h3>Customer Care</h3>
                     <ul>
-                        <li><a href="#">Track Your Order</a></li>
-                        <li><a href="#">Shipping & Delivery Policy</a></li>
-                        <li><a href="#">Returns & Exchanges</a></li>
-                        <li><a href="#">Privacy Policy</a></li>
-                    </ul>
+                        <li><a href="orders.html">My orders</a></li>
+ <li><a href="shop.html?saved">Wishlist</a></li>
+ <li><a href="contact.html">Shipping and returns enquiries</a></li></ul>
                 </div>
             </div>
 
@@ -437,6 +256,6 @@
 
     <!-- Interactive Scripts -->
     <script src="js/cart-drawer.js"></script>
-    <script src="js/index.js"></script>
+    <script src="js/products.js"></script>
 </body>
 </html>
