@@ -85,3 +85,14 @@ npm run smoke -- --docker
 ```
 
 The Docker check uses Linux host networking so the container can reach the disposable MongoDB instance on loopback. The GitHub Actions workflow runs the integration suite, Docker checks and a production dependency audit on pushes to main or store-improvements and pull requests targeting main. These checks do not deploy the store.
+
+## Free Render preview
+
+[Deploy this branch to Render](https://render.com/deploy?repo=https://github.com/rdasguptabe24-glitch/vasundhar-ecommerce/tree/store-improvements)
+
+1. Create a separate preview database on MongoDB Atlas. Grant the app user read and write permissions only on that database. Include the database name in the connection string.
+2. Open the link and verify the Free plan and Singapore region. Enter the connection string in Render's MONGO_URI field. Render generates JWT_SECRET. Leave payment credentials unset.
+3. Add the service's outbound IP ranges to the Atlas IP access list using [Render's Atlas connection guide](https://render.com/docs/connect-to-mongodb-atlas). If the first startup failed while waiting for network access, redeploy after saving the ranges.
+4. Visit the assigned service URL and check that /health returns connected true and checkout false. The catalogue starts empty on a fresh database. Follow the First catalogue section above to add sample inventory.
+
+The preview is public. Use fictitious data. Deploy updates manually. Free services sleep when idle, so use an always-on service before accepting real payments.

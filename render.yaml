@@ -1,0 +1,16 @@
+# Preview only. Keep the database URI and payment secrets out of Git.
+services:
+  - type: web
+    name: vasundhara-preview
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: store-improvements
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
