@@ -176,7 +176,7 @@ function applyPromoCode() {
 }
 
 async function postCheckout(path, body) {
-  const res = await fetch(path, {
+  const res = await fetch("/api" + path, {
     method: "POST",
     headers: {
       Authorization: "Bearer " + localStorage.getItem("token"),
@@ -261,7 +261,7 @@ async function refreshBag() {
   const button = document.querySelector("#checkoutBtn");
   button.disabled = true;
   try {
-    const res = await fetch("/products");
+    const res = await fetch("/api/products");
     if (!res.ok) throw Error();
     const products = await res.json();
     const current = readBag();

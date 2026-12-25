@@ -15,7 +15,7 @@ async function request(path, method = "GET", body) {
     headers["Content-Type"] = "application/json";
     body = JSON.stringify(body);
   }
-  const response = await fetch(path, { method, headers, body });
+  const response = await fetch("/api" + path, { method, headers, body });
   const data = await response.json();
   if (!response.ok) throw Error(data.message);
   return data;
@@ -34,6 +34,8 @@ form.onsubmit = async (event) => {
   try {
     const image = byId("imageFile").files[0];
     if (image) {
+      if (image.size > 4 * 1024 * 1024)
+        throw Error("Choose an image up to 4 MB.");
       const data = new FormData();
       data.append("image", image);
       byId("image").value = (await request("/upload", "POST", data)).filename;

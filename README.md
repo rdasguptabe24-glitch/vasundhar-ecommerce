@@ -96,3 +96,11 @@ The Docker check uses Linux host networking so the container can reach the dispo
 4. Visit the assigned service URL and check that /health returns connected true and checkout false. The catalogue starts empty on a fresh database. Follow the First catalogue section above to add sample inventory.
 
 The preview is public. Use fictitious data. Deploy updates manually. Free services sleep when idle, so use an always-on service before accepting real payments.
+
+## Netlify Free preview
+
+Import this existing repository on Netlify and select the **netlify-free** branch. Use the Free plan. The root netlify.toml sets the base to backend, the build command to node scripts/build-static.js, the publish folder to dist and the functions folder to functions. Publishing only the static folder manually will leave the API unavailable.
+
+Set MONGO_URI and JWT_SECRET as private runtime environment variables in Netlify before deployment. Use a separate MongoDB Atlas Free database with a dedicated database user. Configure Atlas network access for your function environment. Verify connectivity before using real data. Generate the signing key locally as shown above. Leave the payment keys unset.
+
+After deploying, check /api/health for connected true and checkout false. Add inventory through the admin panel. Use images up to 4 MB. The API runs in serverless functions with per-instance rate limiting. Free usage is capped, so monitor the project's credit usage and keep this deployment for preview purposes.

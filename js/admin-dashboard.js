@@ -14,7 +14,7 @@ function logout() {
 
 async function loadDashboard() {
   try {
-    const response = await fetch("/admin/dashboard", {
+    const response = await fetch("/api/admin/dashboard", {
       headers: {
         Authorization: "Bearer " + token,
       },

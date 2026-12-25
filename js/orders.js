@@ -1,7 +1,7 @@
-const adminView = location.pathname.endsWith("/admin-orders.html");
+const adminView = /\/admin-orders(?:\.html)?\/?$/.test(location.pathname);
 const container = document.querySelector("#ordersContainer");
 async function orders(path, options = {}) {
-  const response = await fetch(path, {
+  const response = await fetch("/api" + path, {
     ...options,
     headers: {
       "Content-Type": "application/json",

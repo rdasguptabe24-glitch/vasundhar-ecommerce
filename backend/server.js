@@ -35,6 +35,11 @@ function createApp(
     : null,
 ) {
   const app = express();
+  // Avoid collisions between HTML page names and API routes on static hosts.
+  app.use((req, res, next) => {
+    if (req.url.startsWith("/api/")) req.url = req.url.slice(4);
+    next();
+  });
   if (process.env.TRUST_PROXY_HOPS)
     app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS));
   app.use(
@@ -53,12 +58,10 @@ function createApp(
     }),
   );
   app.get("/health", (_, res) =>
-    res
-      .status(mongoose.connection.readyState === 1 ? 200 : 503)
-      .json({
-        connected: mongoose.connection.readyState === 1,
-        checkout: Boolean(gateway),
-      }),
+    res.status(mongoose.connection.readyState === 1 ? 200 : 503).json({
+      connected: mongoose.connection.readyState === 1,
+      checkout: Boolean(gateway),
+    }),
   );
   for (const dir of ["css", "images", "js", "uploads"])
     app.use(
@@ -405,24 +408,25 @@ function createApp(
       ([400, 404, 413].includes(err.status) ? err.status : 500);
     if (status === 500)
       console.error("Request failed", req.method, req.route?.path, err.name);
-    res
-      .status(status)
-      .json({
-        message: err.httpStatus
-          ? err.message
-          : "Request failed. Please try again.",
-      });
+    res.status(status).json({
+      message: err.httpStatus
+        ? err.message
+        : "Request failed. Please try again.",
+    });
   });
   return app;
 }
-async function start() {
+async function connectStore(options = {}) {
   if (!MONGO_URI || !JWT_SECRET || JWT_SECRET.length < 32)
     throw Error("Missing database URI or signing key");
-  await mongoose.connect(MONGO_URI);
+  await mongoose.connect(MONGO_URI, options);
   const hello = await mongoose.connection.db.admin().command({ hello: 1 });
   if (!hello.setName && hello.msg !== "isdbgrid")
     throw Error("MongoDB transactions required");
   await Promise.all([User.init(), Order.init()]);
+}
+async function start() {
+  await connectStore();
   createApp().listen(process.env.PORT || 5000, () =>
     console.log("Store ready"),
   );
@@ -436,3 +440,4 @@ if (require.main === module)
     process.exit(1);
   });
 module.exports = createApp;
+module.exports.connectStore = connectStore;

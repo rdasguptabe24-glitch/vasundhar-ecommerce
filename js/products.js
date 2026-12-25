@@ -100,7 +100,7 @@ function render() {
 async function load() {
   grid.textContent = "Loading collection…";
   try {
-    const response = await fetch("/products");
+    const response = await fetch("/api/products");
     if (!response.ok) throw Error();
     catalog = await response.json();
     if (details) {

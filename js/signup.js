@@ -12,7 +12,7 @@ form.addEventListener("submit", async (e) => {
   };
 
   try {
-    const response = await fetch("/signup", {
+    const response = await fetch("/api/signup", {
       method: "POST",
 
       headers: {
