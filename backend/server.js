@@ -111,7 +111,13 @@ function createApp(
         const p = event.payload.payment.entity;
         check(typeof p.order_id === "string");
         check(gateway, "Checkout disabled.", 503);
-        await settle(p.order_id, p, undefined, CheckoutOrder);
+        const settled = await settle(p.order_id, p, undefined, CheckoutOrder);
+        // Only signed capture events can set this marker, even if the browser settled first.
+        if (testMode)
+          await TestOrder.updateOne(
+            { _id: settled._id, paymentId: p.id },
+            { $min: { webhookVerifiedAt: new Date() } },
+          );
       }
       res.sendStatus(200);
     }),

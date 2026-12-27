@@ -1,3 +1,5 @@
 const mongoose = require("mongoose");
 const Order = require("./order");
-module.exports = mongoose.model("TestOrder", Order.schema, "test_orders");
+const schema = Order.schema.clone();
+schema.add({ webhookVerifiedAt: Date });
+module.exports = mongoose.model("TestOrder", schema, "test_orders");

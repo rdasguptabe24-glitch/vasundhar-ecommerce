@@ -226,7 +226,9 @@ async function handleCheckout() {
     if (testMode !== (btn.dataset.mode === "test"))
       throw Error("Payment settings changed. Refresh your bag.");
     msg.textContent = testMode ? "Test only. No charge or shipment." : "";
-    new Razorpay({
+    let failed = false;
+    let confirming = false;
+    const checkout = new Razorpay({
       key,
       order_id: order.id,
       amount: order.amount,
@@ -235,10 +237,20 @@ async function handleCheckout() {
       prefill: { name: delivery.name, contact: "+91" + delivery.phone },
       modal: {
         ondismiss() {
+          if (confirming) return;
+          msg.textContent = failed
+            ? "Payment attempt failed. Your bag is saved."
+            : "Checkout closed. Your bag is saved.";
+          if (!testMode)
+            msg.textContent +=
+              " If you paid, check My orders before trying again.";
           btn.disabled = false;
         },
       },
       handler: async (response) => {
+        if (confirming) return;
+        confirming = true;
+        btn.disabled = true;
         msg.textContent = "Confirming payment…";
         try {
           await postCheckout("/verify-payment", response);
@@ -261,7 +273,13 @@ async function handleCheckout() {
             'Payment confirmation pending. Check <a href="orders.html">My orders</a> before paying again. Contact us if charged.';
         }
       },
-    }).open();
+    });
+    checkout.on("payment.failed", () => {
+      if (confirming) return;
+      failed = true;
+      msg.textContent = "Payment attempt failed. Your bag is saved.";
+    });
+    checkout.open();
   } catch (e) {
     msg.textContent = e.message;
     btn.disabled = false;

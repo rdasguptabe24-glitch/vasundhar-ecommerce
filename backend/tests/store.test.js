@@ -146,30 +146,54 @@ test("admin test checkout isolates signed webhook and callback from sales and in
       event: "payment.captured",
       payload: { payment: { entity: payment } },
     };
-    await request("/webhooks/razorpay", 200, event, null, "POST", {
-      "x-razorpay-signature": sign(
-        JSON.stringify(event),
-        process.env.RAZORPAY_WEBHOOK_SECRET,
-      ),
-    });
     const TestOrder = require("../models/test-order");
-    assert.equal(
-      (await TestOrder.findOne({ gatewayId: order.id })).status,
-      "Paid",
-    );
-    await request(
-      "/verify-payment",
-      200,
-      {
-        razorpay_order_id: order.id,
-        razorpay_payment_id: payment.id,
-        razorpay_signature: sign(
-          order.id + "|" + payment.id,
-          process.env.RAZORPAY_KEY_SECRET,
+    const readOrder = () => TestOrder.findOne({ gatewayId: order.id });
+    const callback = {
+      razorpay_order_id: order.id,
+      razorpay_payment_id: payment.id,
+      razorpay_signature: sign(
+        order.id + "|" + payment.id,
+        process.env.RAZORPAY_KEY_SECRET,
+      ),
+    };
+    payments.set(payment.id, { ...payment, status: "failed" });
+    await request("/verify-payment", 409, callback, admin);
+    assert.equal((await readOrder()).status, "Pending");
+    payments.set(payment.id, payment);
+    await request("/verify-payment", 200, callback, admin);
+    await request("/webhooks/razorpay", 400, event);
+    assert.equal((await readOrder()).webhookVerifiedAt, undefined);
+    const deliver = () =>
+      request("/webhooks/razorpay", 200, event, null, "POST", {
+        "x-razorpay-signature": sign(
+          JSON.stringify(event),
+          process.env.RAZORPAY_WEBHOOK_SECRET,
         ),
-      },
+      });
+    await deliver();
+    const first = await readOrder();
+    assert.equal(first.status, "Paid");
+    assert.ok(first.webhookVerifiedAt instanceof Date);
+    await deliver();
+    assert.deepEqual(
+      (await readOrder()).webhookVerifiedAt,
+      first.webhookVerifiedAt,
+    );
+    const { order: second } = await request(
+      "/create-order",
+      200,
+      checkout,
       admin,
     );
+    event.payload.payment.entity = {
+      ...payment,
+      id: "pay_webhookonly",
+      order_id: second.id,
+    };
+    await deliver();
+    const webhookOnly = await TestOrder.findOne({ gatewayId: second.id });
+    assert.equal(webhookOnly.status, "Paid");
+    assert.ok(webhookOnly.webhookVerifiedAt instanceof Date);
     assert.equal(await Order.countDocuments(), 0);
     assert.equal((await Product.findById(product._id)).stock, 1);
   } finally {
