@@ -28,6 +28,10 @@ for (const dir of ["css", "images", "js", "uploads"]) {
 // Resize the public copies only. Keep the original photographs in the repository.
 async function optimizeCategories() {
   const sharp = require("sharp");
+  // Provide a JPEG version of the skirt set for the storefront and older browsers.
+  await sharp(path.join(root, "backend/uploads/red-white-skirt-set.webp"))
+    .jpeg({ quality: 90, mozjpeg: true })
+    .toFile(path.join(out, "uploads/red-white-skirt-set.jpeg"));
   for (const file of ["Saree.jpg", "kurti.jpg", "Jewellery.jpg"]) {
     await sharp(path.join(root, "images", file))
       .rotate()
