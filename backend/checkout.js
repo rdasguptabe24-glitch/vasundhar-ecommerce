@@ -1,7 +1,7 @@
 const crypto = require("node:crypto");
 const mongoose = require("mongoose");
 const Product = require("./models/product");
-const Order = require("./models/order");
+const TestOrder = require("./models/test-order");
 
 function check(ok, message = "Invalid request", status = 400) {
   if (!ok) throw Object.assign(new Error(message), { httpStatus: status });
@@ -84,9 +84,9 @@ async function quote({ items, delivery, promo }) {
 }
 
 // Both the browser callback and the provider webhook can arrive first.
-async function settle(gatewayId, payment, user) {
+async function settle(gatewayId, payment, user, OrderModel) {
   return mongoose.connection.transaction(async (session) => {
-    const order = await Order.findOne({
+    const order = await OrderModel.findOne({
       gatewayId,
       ...(user ? { user } : {}),
     }).session(session);
@@ -103,6 +103,12 @@ async function settle(gatewayId, payment, user) {
     if (order.paymentId) {
       check(order.paymentId === payment.id, "Payment mismatch.", 409);
       return order;
+    }
+    if (OrderModel === TestOrder) {
+      order.status = "Paid";
+      order.paymentId = payment.id;
+      order.paidAt = new Date();
+      return order.save({ session });
     }
     const products = await Product.find({
       _id: { $in: order.items.map((i) => i.product) },

@@ -55,7 +55,7 @@ before(async () => {
   });
   await mongoose.connect(db.getUri());
   await Promise.all([User.init(), Order.init()]);
-  server = createApp(gateway).listen(0);
+  server = createApp(gateway, false).listen(0);
   url = "http://127.0.0.1:" + server.address().port;
   async function account(name) {
     const details = {
@@ -125,6 +125,58 @@ test("reject stale totals, unavailable stock, invalid quantities and duplicate l
 function sign(data, key) {
   return crypto.createHmac("sha256", key).update(data).digest("hex");
 }
+test("admin test checkout isolates signed webhook and callback from sales and inventory", async () => {
+  const original = url;
+  const sandbox = createApp(gateway, true).listen(0);
+  url = "http://127.0.0.1:" + sandbox.address().port;
+  try {
+    assert.equal((await request("/health", 200)).paymentMode, "test");
+    await request("/create-order", 403, checkout);
+    await request("/verify-payment", 403, {});
+    const { order } = await request("/create-order", 200, checkout, admin);
+    const payment = {
+      id: "pay_test",
+      order_id: order.id,
+      status: "captured",
+      amount: order.amount,
+      currency: "INR",
+    };
+    payments.set(payment.id, payment);
+    const event = {
+      event: "payment.captured",
+      payload: { payment: { entity: payment } },
+    };
+    await request("/webhooks/razorpay", 200, event, null, "POST", {
+      "x-razorpay-signature": sign(
+        JSON.stringify(event),
+        process.env.RAZORPAY_WEBHOOK_SECRET,
+      ),
+    });
+    const TestOrder = require("../models/test-order");
+    assert.equal(
+      (await TestOrder.findOne({ gatewayId: order.id })).status,
+      "Paid",
+    );
+    await request(
+      "/verify-payment",
+      200,
+      {
+        razorpay_order_id: order.id,
+        razorpay_payment_id: payment.id,
+        razorpay_signature: sign(
+          order.id + "|" + payment.id,
+          process.env.RAZORPAY_KEY_SECRET,
+        ),
+      },
+      admin,
+    );
+    assert.equal(await Order.countDocuments(), 0);
+    assert.equal((await Product.findById(product._id)).stock, 1);
+  } finally {
+    sandbox.close();
+    url = original;
+  }
+});
 test("verify ownership, captured amount, replay, inventory race and fulfilment", async () => {
   const orders = [];
   for (let i = 0; i < 2; i++) {

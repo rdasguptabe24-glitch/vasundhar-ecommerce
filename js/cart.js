@@ -222,7 +222,10 @@ async function handleCheckout() {
     });
     if (order.amount !== total * 100 || order.currency !== "INR")
       throw Error("Please check your bag total.");
-    msg.textContent = "";
+    const testMode = key.startsWith("rzp_test_");
+    if (testMode !== (btn.dataset.mode === "test"))
+      throw Error("Payment settings changed. Refresh your bag.");
+    msg.textContent = testMode ? "Test only. No charge or shipment." : "";
     new Razorpay({
       key,
       order_id: order.id,
@@ -239,10 +242,21 @@ async function handleCheckout() {
         msg.textContent = "Confirming payment…";
         try {
           await postCheckout("/verify-payment", response);
+          if (testMode) {
+            msg.textContent =
+              "Test payment verified. No charge or shipment. Stock and your bag are unchanged.";
+            btn.disabled = false;
+            return;
+          }
           if (JSON.stringify(items) === JSON.stringify(readBag()))
             localStorage.removeItem("cart");
           location.assign("orders.html");
         } catch {
+          if (testMode) {
+            msg.textContent =
+              "Test confirmation pending. Check Razorpay Test Mode.";
+            return;
+          }
           msg.innerHTML =
             'Payment confirmation pending. Check <a href="orders.html">My orders</a> before paying again. Contact us if charged.';
         }
@@ -295,7 +309,20 @@ async function refreshBag() {
     document.querySelector("#paymentMessage").textContent =
       "Could not refresh the bag. Prices will be checked at checkout.";
   } finally {
-    button.disabled = false;
+    try {
+      const response = await fetch("/api/health", { cache: "no-store" });
+      const health = await response.json();
+      if (!health.checkout || !["test", "live"].includes(health.paymentMode))
+        throw Error();
+      button.dataset.mode = health.paymentMode;
+      if (health.paymentMode === "test") {
+        if (localStorage.getItem("role") !== "admin") throw Error();
+        button.textContent = "Test payment only · No charge or shipment";
+      }
+      button.disabled = false;
+    } catch {
+      button.textContent = "Online checkout temporarily unavailable";
+    }
   }
 }
 document.addEventListener("DOMContentLoaded", refreshBag);

@@ -13,6 +13,7 @@ const Razorpay = require("razorpay");
 const Product = require("./models/product");
 const User = require("./models/user");
 const Order = require("./models/order");
+const TestOrder = require("./models/test-order");
 const auth = require("./middleware/auth");
 const admin = require("./middleware/admin");
 const { check, signed, quote, settle } = require("./checkout");
@@ -29,11 +30,19 @@ const {
   RAZORPAY_KEY_SECRET: secret,
   RAZORPAY_WEBHOOK_SECRET: webhook,
 } = process.env;
+const testKey = key?.startsWith("rzp_test_");
+const enabled =
+  testKey ||
+  (key?.startsWith("rzp_live_") &&
+    process.env.RAZORPAY_LIVE_ENABLED === "true");
 function createApp(
-  gateway = key && secret && webhook
+  gateway = enabled && secret && webhook
     ? new Razorpay({ key_id: key, key_secret: secret })
     : null,
+  testMode = testKey,
 ) {
+  const CheckoutOrder = testMode ? TestOrder : Order;
+  const checkoutAccess = testMode ? admin : (req, res, next) => next();
   const app = express();
   // Avoid collisions between HTML page names and API routes on static hosts.
   app.use((req, res, next) => {
@@ -61,6 +70,11 @@ function createApp(
     res.status(mongoose.connection.readyState === 1 ? 200 : 503).json({
       connected: mongoose.connection.readyState === 1,
       checkout: Boolean(gateway),
+      ...(gateway
+        ? { paymentMode: testMode ? "test" : "live" }
+        : key
+          ? { paymentMode: testKey ? "incomplete" : "blocked" }
+          : {}),
     }),
   );
   for (const dir of ["css", "images", "js", "uploads"])
@@ -96,7 +110,8 @@ function createApp(
       if (event.event === "payment.captured") {
         const p = event.payload.payment.entity;
         check(typeof p.order_id === "string");
-        await settle(p.order_id, p);
+        check(gateway, "Checkout disabled.", 503);
+        await settle(p.order_id, p, undefined, CheckoutOrder);
       }
       res.sendStatus(200);
     }),
@@ -349,6 +364,7 @@ function createApp(
   app.post(
     "/create-order",
     auth,
+    checkoutAccess,
     route(async (req, res) => {
       check(gateway, "Online checkout is temporarily unavailable.", 503);
       const snapshot = await quote(req.body);
@@ -362,7 +378,7 @@ function createApp(
         currency: "INR",
         receipt: crypto.randomUUID(),
       });
-      await Order.create({
+      await CheckoutOrder.create({
         ...snapshot,
         user: req.user.id,
         gatewayId: order.id,
@@ -373,6 +389,7 @@ function createApp(
   app.post(
     "/verify-payment",
     auth,
+    checkoutAccess,
     route(async (req, res) => {
       check(gateway, "Payment verification unavailable.", 503);
       const {
@@ -388,13 +405,15 @@ function createApp(
         "Invalid payment signature.",
       );
       check(
-        await Order.exists({ user: req.user.id, gatewayId: id }),
+        await CheckoutOrder.exists({ user: req.user.id, gatewayId: id }),
         "Checkout not found",
         404,
       );
       const payment = await gateway.payments.fetch(pid);
       check(payment.id === pid);
-      res.json({ order: await settle(id, payment, req.user.id) });
+      res.json({
+        order: await settle(id, payment, req.user.id, CheckoutOrder),
+      });
     }),
   );
   app.use((req, res) => res.status(404).json({ message: "Not found" }));

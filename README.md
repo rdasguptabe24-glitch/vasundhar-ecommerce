@@ -27,6 +27,7 @@ Open [the store](http://localhost:5000/) and [the health check](http://localhost
 | JWT_SECRET | Required random signing key of at least 32 characters |
 | PORT | Defaults to 5000. Use the platform-provided port in production |
 | RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET | Matching checkout credentials for one payment environment |
+| RAZORPAY_LIVE_ENABLED | Set to `true` only for approved live transactions using live keys |
 | RAZORPAY_WEBHOOK_SECRET | Separate secret configured for the capture webhook |
 | TRUST_PROXY_HOPS | Leave unset for direct connections. Set only to the verified proxy hop count for the hosting topology |
 
@@ -62,6 +63,8 @@ Stock is checked at checkout and deducted at capture. There is no advance reserv
 From the backend directory run `npm test` and `npm audit --omit=dev`. The suite starts a disposable MongoDB 7.0.24 replica set and uses a simulated Razorpay client. Its first run downloads a MongoDB binary. It exercises authorisation, pricing, signed callbacks and webhooks, duplicate notifications, competing purchases, uploads and stock edits. It does not contact the live store.
 
 ## Stage on Railway
+
+Test keys allow only admins to check out. Test orders go to `test_orders` and never affect inventory, sales, or fulfilment. Use fictitious delivery information. On Netlify use `/api/webhooks/razorpay` for the capture webhook.
 
 1. Back up the existing database and any uploads outside Git. Use a separate Railway staging service, database and Razorpay test credentials. Connect this repository at its root. The [Dockerfile](Dockerfile) builds both storefront and API. [railway.json](railway.json) selects the Docker build and checks `/health`. Clear any previous backend-only root or custom start command.
 2. Configure the environment variables in the service. Allow the service to reach MongoDB using restricted network access. Deploy, enable an HTTPS domain and verify `/health` returns HTTP 200. Check the proxy configuration before relying on per-IP rate limits.
