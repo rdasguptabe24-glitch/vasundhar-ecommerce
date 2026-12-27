@@ -56,3 +56,72 @@ test("Netlify handles rewritten URLs, signup, login and binary images", async (t
   assert.equal(image.isBase64Encoded, true);
   assert.deepEqual(Buffer.from(image.body, "base64"), data);
 });
+
+test("Netlify admin recovery requires a fresh single-use approval and revokes sessions", async (t) => {
+  const crypto = require("node:crypto");
+  const db = await MongoMemoryReplSet.create({
+    binary: { version: "7.0.24" },
+    replSet: { args: ["--nounixsocket", "--wiredTigerCacheSizeGB", "0.3"] },
+  });
+  t.after(async () => {
+    delete process.env.ADMIN_RESET_APPROVAL;
+    await mongoose.disconnect();
+    await db.stop();
+  });
+  await mongoose.connect(db.getUri("reset"));
+  const User = require("../models/user");
+  const app = require("../server")().listen(0);
+  t.after(() => app.close());
+  const base = "http://127.0.0.1:" + app.address().port + "/api";
+  const post = (path, data) =>
+    fetch(base + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+  const account = {
+    email: "owner@example.org",
+    password: "oldPassword",
+    name: "Owner",
+  };
+  await post("/signup", account);
+  const ticket = {
+    email: account.email,
+    nonce: crypto.randomBytes(32).toString("hex"),
+    issued: Date.now(),
+    password: "a new test password",
+  };
+  const approve = ({ email, issued, nonce }) =>
+    (process.env.ADMIN_RESET_APPROVAL = crypto
+      .createHash("sha256")
+      .update(JSON.stringify(["admin-reset-v1", email, issued, nonce]))
+      .digest("hex"));
+  const reset = async (data) => (await post("/admin-reset", data)).status;
+  approve(ticket);
+  assert.equal(await reset(ticket), 403);
+  await User.updateOne({ email: account.email }, { role: "admin" });
+  const session = async (token) =>
+    (
+      await fetch(base + "/orders", {
+        headers: { Authorization: "Bearer " + token },
+      })
+    ).status;
+  const old = (await (await post("/login", account)).json()).token;
+  assert.equal(await session(old), 200);
+  const expired = { ...ticket, issued: Date.now() - 1800001 };
+  approve(expired);
+  assert.equal(await reset(expired), 403);
+  delete process.env.ADMIN_RESET_APPROVAL;
+  assert.equal(await reset(ticket), 403);
+  approve(ticket);
+  assert.equal(await reset({ ...ticket, email: "other@example.org" }), 403);
+  assert.equal(await reset({ ...ticket, password: "short" }), 400);
+  assert.deepEqual(
+    (await Promise.all([reset(ticket), reset(ticket)])).sort(),
+    [200, 403],
+  );
+  assert.equal(await session(old), 401);
+  assert.equal((await post("/login", account)).status, 401);
+  const login = await post("/login", { ...account, password: ticket.password });
+  assert.equal(await session((await login.json()).token), 200);
+});

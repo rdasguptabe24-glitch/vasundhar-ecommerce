@@ -18,6 +18,9 @@ const userSchema = new mongoose.Schema({
         required: true
     },
 
+    sessionVersion: { type: Number, default: 0 },
+    usedResetApprovals: { type: [String], select: false },
+
     role: {
         type: String,
         default: "user"

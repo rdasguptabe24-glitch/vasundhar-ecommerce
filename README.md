@@ -107,3 +107,7 @@ Import this existing repository on Netlify and select the **netlify-free** branc
 Set MONGO_URI and JWT_SECRET as private runtime environment variables in Netlify before deployment. Use a separate MongoDB Atlas Free database with a dedicated database user. Configure Atlas network access for your function environment. Verify connectivity before using real data. Generate the signing key locally as shown above. Leave the payment keys unset.
 
 After deploying, check /api/health for connected true and checkout false. Add inventory through the admin panel. Use images up to 4 MB. The API runs in serverless functions with per-instance rate limiting. Free usage is capped, so monitor the project's credit usage and keep this deployment for preview purposes.
+
+### Admin password recovery
+
+Open /admin-reset.html on the production site. Enter the admin email and keep the tab open. Only approve a value generated in your own tab. Set ADMIN_RESET_APPROVAL for production Functions in Netlify and deploy. Within 30 minutes return to the original tab, set a new password, then remove the variable and redeploy. A successful reset consumes the approval and invalidates older sessions for that account. The browser keeps a random nonce in tab storage. The deployment receives only its email-bound, time-bound digest as configuration. No email delivery is required.

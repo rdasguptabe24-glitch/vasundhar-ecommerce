@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Admin recovery | Vasundhara</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .auth-card {max-width:510px;overflow-wrap:anywhere}
+    .auth-card p,.auth-card ol {font-size:.93rem;line-height:1.6;margin-bottom:18px}
+    .auth-card ol {padding-left:20px;list-style:decimal}
+    .auth-card li {margin-bottom:8px}
+    .auth-card button {width:100%;margin-bottom:12px}
+    .auth-card a, #status {color:var(--color-maroon);font-weight:600}
+    .auth-card code {font-weight:bold}
+    #approval {display:block;padding:12px;background:#f8f2eb;user-select:all;margin:8px 0}
+    [hidden] {display:none!important}
+  </style>
+  <script defer src="js/admin-reset.js"></script>
+</head>
+<body>
+<main class="auth-container">
+  <section class="auth-card">
+    <p style="text-align:center;letter-spacing:3px;color:var(--color-gold)">VASUNDHARA</p>
+    <h2>Admin recovery</h2>
+    <form id="start" method="post">
+      <p>For store admins with Netlify project access. Keep this tab open while you approve the reset.</p>
+      <div class="form-group"><label for="email">Admin email</label>
+        <input type="email" id="email" required maxlength="254" autocomplete="username"></div>
+      <button class="btn-primary">Create approval value</button>
+    </form>
+    <section id="pending" hidden>
+      <p>Reset for <strong id="account"></strong> by <strong id="expires"></strong>. Only approve a value you generated yourself on this site.</p>
+      <ol>
+        <li>In another tab, open this project in Netlify. Under <b>Environment variables</b>, set <code>ADMIN_RESET_APPROVAL</code> for Production with Functions access. Use this value
+          <code id="approval"></code>
+          <button type="button" id="copy" class="btn-primary">Copy value</button></li>
+        <li>Use <b>Deploys → Trigger deploy → Deploy project</b>. Wait for Published.</li>
+        <li>Return here to choose your password.</li>
+      </ol>
+      <form id="reset" method="post">
+        <div class="form-group"><label for="password">New password · 15 or more characters</label>
+          <input type="password" id="password" required minlength="15" autocomplete="new-password"></div>
+        <div class="form-group"><label for="repeat">Confirm password</label>
+          <input type="password" id="repeat" required autocomplete="new-password"></div>
+        <button class="btn-primary">Reset password</button>
+      </form>
+      <button type="button" id="cancel">Start again</button>
+    </section>
+    <p id="status" role="status"></p>
+    <a href="login.html">Back to sign in</a>
+  </section>
+</main>
+</body>
+</html>

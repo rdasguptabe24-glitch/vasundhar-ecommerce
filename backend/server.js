@@ -122,7 +122,7 @@ function createApp(
     next();
   });
   app.use(
-    ["/login", "/signup", "/create-order", "/upload"],
+    ["/login", "/admin-reset", "/signup", "/create-order", "/upload"],
     rateLimit({
       windowMs: 60000,
       limit: 20,
@@ -281,6 +281,51 @@ function createApp(
       res.status(201).json({ message: "Account created" });
     }),
   );
+  // The browser keeps the nonce. The operator approves only its email-bound digest in Netlify.
+  app.post(
+    "/admin-reset",
+    route(async (req, res) => {
+      const email = credentials(req.body);
+      const { password, issued, nonce } = req.body;
+      const denied =
+        "Reset unavailable. Check your email, approval and published deploy, or start again.";
+      const approval = process.env.ADMIN_RESET_APPROVAL;
+      const age = Date.now() - issued;
+      check(
+        /^[a-f0-9]{64}$/.test(approval || "") &&
+          typeof nonce === "string" &&
+          /^[a-f0-9]{64}$/.test(nonce) &&
+          Number.isSafeInteger(issued) &&
+          age >= 0 &&
+          age < 1800000,
+        denied,
+        403,
+      );
+      const digest = crypto
+        .createHash("sha256")
+        .update(JSON.stringify(["admin-reset-v1", email, issued, nonce]))
+        .digest();
+      check(
+        crypto.timingSafeEqual(digest, Buffer.from(approval, "hex")),
+        denied,
+        403,
+      );
+      check(
+        password.trim().length >= 15 && Buffer.byteLength(password) <= 72,
+        "Use at least 15 characters and at most 72 bytes.",
+      );
+      const result = await User.updateOne(
+        { email, role: "admin", usedResetApprovals: { $ne: approval } },
+        {
+          $set: { password: await bcrypt.hash(password, 12) },
+          $inc: { sessionVersion: 1 },
+          $addToSet: { usedResetApprovals: approval },
+        },
+      );
+      check(result.modifiedCount === 1, denied, 403);
+      res.json({ message: "Password changed. Sign in again." });
+    }),
+  );
   app.post(
     "/login",
     route(async (req, res) => {
@@ -296,7 +341,11 @@ function createApp(
       );
       const { id, name, role } = user;
       res.json({
-        token: jwt.sign({ id, role }, JWT_SECRET, { expiresIn: "1d" }),
+        token: jwt.sign(
+          { id, role, version: user.sessionVersion },
+          JWT_SECRET,
+          { expiresIn: "1d" },
+        ),
         user: { id, name, email: user.email, role },
       });
     }),
