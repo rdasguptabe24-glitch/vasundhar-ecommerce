@@ -77,3 +77,51 @@ async function loadOrders() {
   }
 }
 loadOrders();
+
+async function showLaunchReview() {
+  const section = document.getElementById("preview");
+  if (!section) return;
+  const content = document.getElementById("previewContent");
+  function add(parent, tag, value, style) {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    if (style) node.className = style;
+    parent.append(node);
+    return node;
+  }
+  try {
+    const { email, sections } = await orders("/admin/launch-preview");
+    const panel = document.createElement("details");
+    panel.open = true;
+    add(panel, "summary", "Order confirmation email");
+    if (email) {
+      add(
+        panel,
+        "p",
+        "Preview from a verified test payment. No shipment or real charge.",
+        "review-note",
+      );
+      add(panel, "h3", email.subject);
+      add(panel, "p", email.body, "email-copy");
+    } else {
+      add(panel, "p", "No verified test receipt is available yet.");
+    }
+    content.append(panel);
+    for (const policy of sections) {
+      const block = document.createElement("details");
+      add(block, "summary", policy.title);
+      add(block, "p", policy.copy);
+      add(block, "h3", "Before publishing");
+      add(block, "p", policy.review, "review-note");
+      content.append(block);
+    }
+    section.hidden = false;
+    if (location.hash === "#preview") section.scrollIntoView();
+  } catch (error) {
+    if (location.hash === "#preview") {
+      content.textContent = error.message;
+      section.hidden = false;
+    }
+  }
+}
+if (adminView) showLaunchReview();

@@ -148,6 +148,10 @@ test("admin test checkout isolates signed webhook and callback from sales and in
     };
     const TestOrder = require("../models/test-order");
     const readOrder = () => TestOrder.findOne({ gatewayId: order.id });
+    const preview = () => request("/admin/launch-preview", 200, null, admin);
+    await request("/admin/launch-preview", 401, null, "invalid");
+    await request("/admin/launch-preview", 403);
+    assert.equal((await preview()).email, null);
     const callback = {
       razorpay_order_id: order.id,
       razorpay_payment_id: payment.id,
@@ -163,6 +167,7 @@ test("admin test checkout isolates signed webhook and callback from sales and in
     await request("/verify-payment", 200, callback, admin);
     await request("/webhooks/razorpay", 400, event);
     assert.equal((await readOrder()).webhookVerifiedAt, undefined);
+    assert.equal((await preview()).email, null);
     const deliver = () =>
       request("/webhooks/razorpay", 200, event, null, "POST", {
         "x-razorpay-signature": sign(
@@ -173,6 +178,14 @@ test("admin test checkout isolates signed webhook and callback from sales and in
     await deliver();
     const first = await readOrder();
     assert.equal(first.status, "Paid");
+    const { email, sections } = await preview();
+    assert.equal(sections.length, 4);
+    assert.match(email.body, /₹1,230/);
+    assert.equal(JSON.stringify(email).includes(payment.id), false);
+    assert.equal(
+      JSON.stringify(email).includes(checkout.delivery.phone),
+      false,
+    );
     assert.equal(first.delivery?.phone, undefined);
     assert.equal(first.delivery?.address, undefined);
     assert.ok(first.webhookVerifiedAt instanceof Date);

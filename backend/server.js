@@ -16,6 +16,7 @@ const Order = require("./models/order");
 const TestOrder = require("./models/test-order");
 const auth = require("./middleware/auth");
 const admin = require("./middleware/admin");
+const { launchPreview } = require("./launch-preview");
 const { check, signed, quote, settle } = require("./checkout");
 const Image = mongoose.model("Image", { _id: String, data: Buffer });
 const root = path.resolve(__dirname, "..");
@@ -362,6 +363,12 @@ function createApp(
     route(async (req, res) =>
       res.json(await Order.find({ user: req.user.id }).sort({ createdAt: -1 })),
     ),
+  );
+  app.get(
+    "/admin/launch-preview",
+    auth,
+    admin,
+    route(async (_, res) => res.json(await launchPreview())),
   );
   app.get(
     "/admin/orders",
