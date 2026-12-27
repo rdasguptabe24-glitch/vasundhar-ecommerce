@@ -122,7 +122,8 @@
                         <span id="grand-total">₹0</span>
                     </div>
 
-                    <form class="form-group" id="delivery">
+                    <p id="checkoutNotice" role="status"></p>
+<form class="form-group" id="delivery" hidden>
 <h3>Delivery in India</h3>
 <label>Full name<input name="name" autocomplete="name" required maxlength="120"></label>
 <label>10-digit phone<input name="phone" autocomplete="tel-national" inputmode="numeric" pattern="[0-9]{10}" required></label>
@@ -130,11 +131,11 @@
 <label>PIN code<input name="pin" autocomplete="postal-code" inputmode="numeric" pattern="[1-9][0-9]{5}" required></label>
 </form>
 <p role="status" id="paymentMessage"></p>
-<button class="btn-primary" id="checkoutBtn" style="width:100%; margin-top:20px; font-size:1rem; padding:16px;">
-                        Proceed to Secure Checkout <i class="fa-solid fa-lock"></i>
+<button disabled class="btn-primary" id="checkoutBtn" style="width:100%; margin-top:20px; font-size:1rem; padding:16px;">
+                        Checkout
                     </button>
 
-                    <div style="margin-top:20px; text-align:center; font-size:0.8rem; color:var(--color-text-light);">
+                    <div hidden id="secureCheckout" style="margin-top:20px; text-align:center; font-size:0.8rem; color:var(--color-text-light);">
                         <i class="fa-solid fa-shield-halved"></i> Encrypted Payment via Razorpay, UPI & Cards
                     </div>
                 </div>

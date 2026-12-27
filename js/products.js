@@ -1,5 +1,14 @@
 const params = new URLSearchParams(location.search);
-const saved = new Set(JSON.parse(localStorage.getItem("wishlist") || "[]"));
+function readWishlist() {
+  try {
+    const ids = JSON.parse(localStorage.getItem("wishlist") || "[]");
+    if (Array.isArray(ids)) return new Set(ids);
+  } catch {
+    // A damaged local wishlist should never prevent the catalog from loading.
+  }
+  return new Set();
+}
+const saved = readWishlist();
 const grid = document.querySelector(
   "#productContainer, #featuredProducts, #relatedProductsGrid",
 );
@@ -103,11 +112,36 @@ async function load() {
     const response = await fetch("/api/products");
     if (!response.ok) throw Error();
     catalog = await response.json();
+    const categoriesInStore = new Set(catalog.map((p) => p.category));
+    for (const link of document.querySelectorAll(
+      '.category-grid a[href*="?category="], footer a[href*="?category="]',
+    )) {
+      const present = categoriesInStore.has(
+        new URL(link.href).searchParams.get("category"),
+      );
+      (link.closest("li") || link).hidden = !present;
+    }
+    const categoriesSection = document.querySelector(".categories");
+    if (categoriesSection)
+      categoriesSection.hidden = !categoriesSection.querySelector(
+        ".category-card:not([hidden])",
+      );
     if (details) {
       const p = catalog.find((p) => p._id === params.get("id"));
       if (p) {
         details.replaceChildren(renderProduct(p, true));
         document.title = p.name + " | Vasundhara";
+        const meta = document.querySelector('meta[name="description"]');
+        if (meta)
+          meta.content = [
+            p.name,
+            p.category,
+            "₹" + p.price.toLocaleString("en-IN"),
+            p.description,
+          ]
+            .filter(Boolean)
+            .join(" · ")
+            .slice(0, 160);
       } else
         details.innerHTML =
           '<h1>Item unavailable</h1><a href="shop.html">Back to the shop</a>';

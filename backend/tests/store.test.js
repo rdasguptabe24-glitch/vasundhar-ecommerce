@@ -173,6 +173,8 @@ test("admin test checkout isolates signed webhook and callback from sales and in
     await deliver();
     const first = await readOrder();
     assert.equal(first.status, "Paid");
+    assert.equal(first.delivery?.phone, undefined);
+    assert.equal(first.delivery?.address, undefined);
     assert.ok(first.webhookVerifiedAt instanceof Date);
     await deliver();
     assert.deepEqual(
@@ -253,6 +255,7 @@ test("verify ownership, captured amount, replay, inventory race and fulfilment",
     ]);
     assert.equal(result.order.status, index ? "Review" : "Paid");
     assert.equal(result.order.items[0].name, "Silk");
+    assert.equal(result.order.delivery.address, checkout.delivery.address);
     assert.equal((await Product.findById(product._id)).stock, 0);
     if (!index) {
       const path = "/admin/orders/" + result.order._id;
@@ -266,6 +269,31 @@ test("verify ownership, captured amount, replay, inventory race and fulfilment",
     }
   }
   assert.equal(await Order.countDocuments(), 2);
+  const dashboard = await request("/admin/dashboard", 200, null, admin);
+  assert.deepEqual(dashboard, {
+    products: 1,
+    orders: 2,
+    pending: 0,
+    revenue: 2460,
+  });
+  const rows = await request("/admin/orders", 200, null, admin);
+  const paid = rows.find((row) => row.status === "Processing");
+  const review = rows.find((row) => row.status === "Review");
+  assert.ok(paid && review);
+  assert.equal(paid.user.password, undefined);
+  await request(
+    "/admin/orders/" + review._id,
+    409,
+    { status: "Processing" },
+    admin,
+    "PUT",
+  );
+  for (const status of ["Shipped", "Delivered"]) {
+    await request("/admin/orders/" + paid._id, 200, { status }, admin, "PUT");
+    const mine = await request("/orders/my", 200);
+    assert.equal(mine.find((row) => row._id === paid._id).status, status);
+  }
+  assert.deepEqual(await request("/orders/my", 200, null, other), []);
 });
 test("admin uploads persist as WebP and stock edits detect stale values", async () => {
   const form = new FormData();

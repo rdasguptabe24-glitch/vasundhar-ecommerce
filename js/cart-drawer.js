@@ -7,7 +7,10 @@ document.addEventListener("DOMContentLoaded", () => {
   initMobileNav();
   if (localStorage.getItem("token"))
     document.querySelectorAll('a[href="login.html"]').forEach((a) => {
-      a.href = "profile.html";
+      a.href =
+        localStorage.getItem("role") === "admin"
+          ? "admin.html"
+          : "profile.html";
       a.title = "My account";
       if (!a.querySelector("i")) a.textContent = "My account";
     });
@@ -68,7 +71,7 @@ function addToCart(product) {
   updateCartCount();
   renderCartDrawerItems();
   openCartDrawer();
-  showToast(`Added "${escapeText(item.name)}" to your bag!`);
+  showToast(`Added "${item.name}" to your bag!`);
 }
 
 // Update cart counter in header
@@ -90,7 +93,7 @@ function initCartDrawer() {
             <div class="cart-drawer" id="cartDrawer">
                 <div class="cart-drawer-header">
                     <h3>Your Shopping Bag (<span class="cart-count-badge">0</span>)</h3>
-                    <button class="cart-drawer-close" id="closeCartBtn"><i class="fa-solid fa-xmark"></i></button>
+                    <button class="cart-drawer-close" id="closeCartBtn" aria-label="Close shopping bag"><i class="fa-solid fa-xmark"></i></button>
                 </div>
                 <div class="cart-drawer-body" id="cartDrawerBody">
                     <!-- Dynamic Cart Items -->
@@ -125,7 +128,7 @@ function initCartDrawer() {
   cartButtons.forEach((btn) => {
     btn.addEventListener("click", (e) => {
       // If on cart.html page, default link works, otherwise open drawer
-      if (!window.location.pathname.endsWith("cart.html")) {
+      if (!/\/cart(?:\.html)?\/?$/.test(window.location.pathname)) {
         e.preventDefault();
         openCartDrawer();
       }
@@ -274,7 +277,7 @@ function initMobileNav() {
     mobileNav.innerHTML = `
             <div class="mobile-nav-header">
                 <span class="logo-text">VASUNDHARA</span>
-                <button id="closeMobileNav" style="background:none; border:none; font-size:1.3rem; color:var(--color-maroon);"><i class="fa-solid fa-xmark"></i></button>
+                <button id="closeMobileNav" aria-label="Close navigation" style="background:none; border:none; font-size:1.3rem; color:var(--color-maroon);"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <ul class="mobile-nav-links">
                 <li><a href="index.html">Home</a></li>

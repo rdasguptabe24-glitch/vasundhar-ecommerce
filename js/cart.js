@@ -27,6 +27,11 @@ function renderFullCart() {
   const cart = readBag();
 
   if (cart.length === 0) {
+    document.querySelector("#delivery").hidden = true;
+    document.querySelector("#secureCheckout").hidden = true;
+    document.querySelector("#checkoutNotice").textContent = "";
+    document.querySelector("#checkoutBtn").disabled = true;
+    document.querySelector("#checkoutBtn").textContent = "Bag empty";
     document.querySelector("#promoDiscountRow").style.display = "none";
     shippingStatus.textContent = "Add items to calculate delivery.";
     container.innerHTML = `
@@ -326,21 +331,41 @@ async function refreshBag() {
   } catch {
     document.querySelector("#paymentMessage").textContent =
       "Could not refresh the bag. Prices will be checked at checkout.";
-  } finally {
-    try {
-      const response = await fetch("/api/health", { cache: "no-store" });
-      const health = await response.json();
-      if (!health.checkout || !["test", "live"].includes(health.paymentMode))
-        throw Error();
-      button.dataset.mode = health.paymentMode;
-      if (health.paymentMode === "test") {
-        if (localStorage.getItem("role") !== "admin") throw Error();
-        button.textContent = "Test payment only · No charge or shipment";
+  }
+  if (!readBag().length) return;
+  try {
+    const response = await fetch("/api/health", { cache: "no-store" });
+    const health = await response.json();
+    if (!readBag().length) return;
+    if (
+      !response.ok ||
+      !health.connected ||
+      !health.checkout ||
+      !["test", "live"].includes(health.paymentMode)
+    )
+      throw Error();
+    button.dataset.mode = health.paymentMode;
+    if (health.paymentMode === "test") {
+      if (
+        localStorage.getItem("role") !== "admin" ||
+        !localStorage.getItem("token")
+      ) {
+        document.querySelector("#checkoutNotice").textContent =
+          "The store is open for browsing. Your bag is saved on this device.";
+        button.textContent = "Checkout coming soon";
+        return;
       }
-      button.disabled = false;
-    } catch {
-      button.textContent = "Online checkout temporarily unavailable";
+      document.querySelector("#checkoutNotice").textContent =
+        "Admin test only. Use fictional delivery details.";
+      button.textContent = "Test payment only · No charge or shipment";
+    } else {
+      button.textContent = "Proceed to secure checkout";
+      document.querySelector("#secureCheckout").hidden = false;
     }
+    document.querySelector("#delivery").hidden = false;
+    button.disabled = false;
+  } catch {
+    button.textContent = "Online checkout temporarily unavailable";
   }
 }
 document.addEventListener("DOMContentLoaded", refreshBag);

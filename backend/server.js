@@ -433,6 +433,8 @@ function createApp(
         currency: "INR",
         receipt: crypto.randomUUID(),
       });
+      // Test checkout validates the form but needs no contact or delivery data in storage.
+      if (testMode) delete snapshot.delivery;
       await CheckoutOrder.create({
         ...snapshot,
         user: req.user.id,
