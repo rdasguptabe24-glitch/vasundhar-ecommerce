@@ -1,4 +1,4 @@
-// Admin review only. No transport, recipients, or changes to orders.
+// Draft policies stay admin-only. Confirmations use a shared plain-text template.
 const TestOrder = require("./models/test-order");
 const sections = [
   {
@@ -74,9 +74,13 @@ async function launchPreview() {
   })
     .sort({ paidAt: -1 })
     .select(
-      "_id items.name items.price items.quantity shipping discount total status paymentId paidAt",
+      "_id items.name items.price items.quantity shipping discount total status paymentId paidAt receiptStatus",
     )
     .lean();
-  return { sections, email: confirmation(order) };
+  return {
+    sections,
+    email: confirmation(order),
+    testReceiptStatus: order?.receiptStatus || "off",
+  };
 }
 module.exports = { launchPreview, confirmation };

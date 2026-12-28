@@ -111,3 +111,13 @@ After deploying, check /api/health for connected true and checkout false. Add in
 ### Admin password recovery
 
 Open /admin-reset.html on the production site. Enter the admin email and keep the tab open. Only approve a value generated in your own tab. Set ADMIN_RESET_APPROVAL for production Functions in Netlify and deploy. Within 30 minutes return to the original tab, set a new password, then remove the variable and redeploy. A successful reset consumes the approval and invalidates older sessions for that account. The browser keeps a random nonce in tab storage. The deployment receives only its email-bound, time-bound digest as configuration. No email delivery is required.
+
+### Order confirmations
+
+Sending defaults to off. Set the following only in Netlify production Functions and deploy to apply changes. Keep the provider key private.
+
+* To test with Razorpay test keys, use a sending-only Resend API key in `RESEND_API_KEY`, the Resend account's email in `ORDER_TEST_INBOX`, and `ORDER_EMAIL_MODE=test`. Only that inbox receives simulated order confirmations from onboarding@resend.dev. Complete a new admin test purchase to trigger one. Opening Launch review never sends mail.
+* For a separately approved production launch, verify a sending domain with Resend, supply a plain email address on it as `ORDER_EMAIL_FROM`, and use `ORDER_EMAIL_MODE=live` with live checkout enabled. The recipient is the purchasing account's email. Account email ownership is currently unverified. Address this before customer sending. Disclose the email provider and review retention before enabling.
+* To disable, set `ORDER_EMAIL_MODE=off` and redeploy. Orders paid while off will not be backfilled. Review and pending orders never enqueue confirmations.
+
+The payment transaction records the email state before sending. Checkout and signed capture notifications share one atomic claim and a stable provider idempotency key. The admin view shows accepted when Resend accepts a request, which does not guarantee inbox placement. If a send fails, another verified payment notification for that order can retry within 23 hours. There is no scheduled retry worker. Review failed or stuck sends manually against provider logs. Never ask the buyer to pay again for a missing email.

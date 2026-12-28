@@ -44,6 +44,8 @@ async function loadOrders() {
         const d = order.delivery;
         if (d?.name) line([d.name, d.phone, d.address, d.pin].join(", "));
         if (order.paymentId) line(order.paymentId);
+        if (order.receiptStatus)
+          line("Confirmation email · " + order.receiptStatus);
       }
       for (const i of order.items) line(i.name + " × " + i.quantity);
       line("₹" + order.total.toLocaleString("en-IN"), "strong");
@@ -90,11 +92,24 @@ async function showLaunchReview() {
     return node;
   }
   try {
-    const { email, sections } = await orders("/admin/launch-preview");
+    const { email, sections, mailMode, testReceiptStatus } = await orders(
+      "/admin/launch-preview",
+    );
     const panel = document.createElement("details");
     panel.open = true;
     add(panel, "summary", "Order confirmation email");
+    add(
+      panel,
+      "p",
+      mailMode === "test"
+        ? "Test emails go only to the configured owner inbox."
+        : mailMode === "live"
+          ? "Customer email sending is enabled."
+          : "Automatic sending is off.",
+    );
     if (email) {
+      if (testReceiptStatus && testReceiptStatus !== "off")
+        add(panel, "p", "Last verified test email · " + testReceiptStatus);
       add(
         panel,
         "p",

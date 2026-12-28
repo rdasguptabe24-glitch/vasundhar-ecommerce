@@ -16,6 +16,7 @@ const Order = require("./models/order");
 const TestOrder = require("./models/test-order");
 const auth = require("./middleware/auth");
 const admin = require("./middleware/admin");
+const { mailMode, sendConfirmation } = require("./receipt-mail");
 const { launchPreview } = require("./launch-preview");
 const { check, signed, quote, settle } = require("./checkout");
 const Image = mongoose.model("Image", { _id: String, data: Buffer });
@@ -41,6 +42,7 @@ function createApp(
     ? new Razorpay({ key_id: key, key_secret: secret })
     : null,
   testMode = testKey,
+  transport = fetch,
 ) {
   const CheckoutOrder = testMode ? TestOrder : Order;
   const checkoutAccess = testMode ? admin : (req, res, next) => next();
@@ -119,6 +121,7 @@ function createApp(
             { _id: settled._id, paymentId: p.id },
             { $min: { webhookVerifiedAt: new Date() } },
           );
+        await sendConfirmation(settled, CheckoutOrder, transport);
       }
       res.sendStatus(200);
     }),
@@ -368,7 +371,9 @@ function createApp(
     "/admin/launch-preview",
     auth,
     admin,
-    route(async (_, res) => res.json(await launchPreview())),
+    route(async (_, res) =>
+      res.json({ ...(await launchPreview()), mailMode: mailMode(testMode) }),
+    ),
   );
   app.get(
     "/admin/orders",
@@ -475,9 +480,9 @@ function createApp(
       );
       const payment = await gateway.payments.fetch(pid);
       check(payment.id === pid);
-      res.json({
-        order: await settle(id, payment, req.user.id, CheckoutOrder),
-      });
+      const order = await settle(id, payment, req.user.id, CheckoutOrder);
+      await sendConfirmation(order, CheckoutOrder, transport);
+      res.json({ order });
     }),
   );
   app.use((req, res) => res.status(404).json({ message: "Not found" }));

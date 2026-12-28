@@ -1,3 +1,4 @@
+const { queueConfirmation } = require("./receipt-mail");
 const crypto = require("node:crypto");
 const mongoose = require("mongoose");
 const Product = require("./models/product");
@@ -108,6 +109,7 @@ async function settle(gatewayId, payment, user, OrderModel) {
       order.status = "Paid";
       order.paymentId = payment.id;
       order.paidAt = new Date();
+      queueConfirmation(order, true);
       return order.save({ session });
     }
     const products = await Product.find({
@@ -128,6 +130,7 @@ async function settle(gatewayId, payment, user, OrderModel) {
     order.status = available ? "Paid" : "Review";
     order.paymentId = payment.id;
     order.paidAt = new Date();
+    queueConfirmation(order, false);
     return order.save({ session });
   });
 }

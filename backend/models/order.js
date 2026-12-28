@@ -30,6 +30,11 @@ const orderSchema = new mongoose.Schema({
   gatewayId: { type: String, unique: true, sparse: true },
   paymentId: String,
   paidAt: Date,
+  receiptStatus: {
+    type: String,
+    enum: ["queued", "sending", "accepted", "failed"],
+  },
+  receiptAttemptedAt: Date,
   createdAt: { type: Date, default: Date.now },
 });
 module.exports = mongoose.model("Order", orderSchema);

@@ -6,6 +6,7 @@ const crypto = require("node:crypto");
 const User = require("../models/user");
 const Product = require("../models/product");
 const Order = require("../models/order");
+process.env.ORDER_EMAIL_MODE = "off";
 process.env.JWT_SECRET = crypto.randomUUID();
 process.env.RAZORPAY_KEY_SECRET = "test-signing";
 process.env.RAZORPAY_WEBHOOK_SECRET = "test-webhook";
@@ -127,7 +128,15 @@ function sign(data, key) {
 }
 test("admin test checkout isolates signed webhook and callback from sales and inventory", async () => {
   const original = url;
-  const sandbox = createApp(gateway, true).listen(0);
+  const mail = [];
+  process.env.ORDER_EMAIL_MODE = "test";
+  process.env.ORDER_TEST_INBOX = "owner@example.org";
+  process.env.RESEND_API_KEY = "fixture";
+  const sandbox = createApp(gateway, true, async (endpoint, options) => {
+    mail.push({ endpoint, options });
+    if (mail.length === 2) throw new Error("Simulated outage");
+    return { ok: true, json: async () => ({ id: "stub" }) };
+  }).listen(0);
   url = "http://127.0.0.1:" + sandbox.address().port;
   try {
     assert.equal((await request("/health", 200)).paymentMode, "test");
@@ -163,6 +172,7 @@ test("admin test checkout isolates signed webhook and callback from sales and in
     payments.set(payment.id, { ...payment, status: "failed" });
     await request("/verify-payment", 409, callback, admin);
     assert.equal((await readOrder()).status, "Pending");
+    assert.equal(mail.length, 0);
     payments.set(payment.id, payment);
     await request("/verify-payment", 200, callback, admin);
     await request("/webhooks/razorpay", 400, event);
@@ -194,6 +204,13 @@ test("admin test checkout isolates signed webhook and callback from sales and in
       (await readOrder()).webhookVerifiedAt,
       first.webhookVerifiedAt,
     );
+    assert.equal(mail.length, 1);
+    assert.equal(first.receiptStatus, "accepted");
+    assert.equal(mail[0].endpoint, "https://api.resend.com/emails");
+    const message = JSON.parse(mail[0].options.body);
+    assert.deepEqual(message.to, ["owner@example.org"]);
+    assert.match(message.subject, /^\[TEST\]/);
+    assert.ok(!message.text.includes(checkout.delivery.phone));
     const { order: second } = await request(
       "/create-order",
       200,
@@ -208,10 +225,19 @@ test("admin test checkout isolates signed webhook and callback from sales and in
     await deliver();
     const webhookOnly = await TestOrder.findOne({ gatewayId: second.id });
     assert.equal(webhookOnly.status, "Paid");
+    assert.equal(webhookOnly.receiptStatus, "failed");
+    await deliver();
+    assert.equal(mail.length, 3);
+    assert.equal(
+      mail[1].options.headers["Idempotency-Key"],
+      mail[2].options.headers["Idempotency-Key"],
+    );
+    assert.equal((await preview()).testReceiptStatus, "accepted");
     assert.ok(webhookOnly.webhookVerifiedAt instanceof Date);
     assert.equal(await Order.countDocuments(), 0);
     assert.equal((await Product.findById(product._id)).stock, 1);
   } finally {
+    process.env.ORDER_EMAIL_MODE = "off";
     sandbox.close();
     url = original;
   }
@@ -343,4 +369,63 @@ test("admin uploads persist as WebP and stock edits detect stale values", async 
   await request(path, 200, { ...original, previousStock: 0 }, admin, "PUT");
   await request(path, 200, null, admin, "DELETE");
   await request(path, 404);
+});
+
+test("live mail uses the order owner, claims once and never backfills past orders", async () => {
+  const {
+    sendConfirmation,
+    queueConfirmation,
+    mailMode,
+  } = require("../receipt-mail");
+  const user = await User.findOne({ email: "buyer@example.com" });
+  const order = new Order({
+    user: user._id,
+    status: "Paid",
+    paidAt: new Date(),
+    paymentId: "fixture",
+    total: 2500,
+    shipping: 0,
+    discount: 0,
+    items: [{ name: "Saree", quantity: 1, price: 2500 }],
+  });
+  queueConfirmation(order, false);
+  assert.equal(order.receiptStatus, undefined);
+  assert.equal(mailMode(false, {}), "off");
+  process.env.ORDER_EMAIL_MODE = "live";
+  process.env.RESEND_API_KEY = "fixture";
+  process.env.RAZORPAY_KEY_ID = "rzp_live_fixture";
+  process.env.RAZORPAY_LIVE_ENABLED = "true";
+  process.env.ORDER_EMAIL_FROM = "onboarding@resend.dev";
+  assert.equal(mailMode(false), "off");
+  process.env.ORDER_EMAIL_FROM = "shop@example.org";
+  assert.equal(mailMode(true), "off");
+  const calls = [];
+  const mock = async (_, opts) => {
+    calls.push(JSON.parse(opts.body));
+    return { ok: true, json: async () => ({ id: "fake" }) };
+  };
+  try {
+    await sendConfirmation(order, Order, mock);
+    order.status = "Review";
+    queueConfirmation(order, false);
+    assert.equal(order.receiptStatus, undefined);
+    order.status = "Paid";
+    queueConfirmation(order, false);
+    await order.save();
+    await Promise.all([
+      sendConfirmation(order, Order, mock),
+      sendConfirmation(order, Order, mock),
+    ]);
+    assert.equal(calls.length, 1);
+    assert.deepEqual(calls[0].to, [user.email]);
+    assert.equal((await Order.findById(order.id)).receiptStatus, "accepted");
+    await Order.updateOne(
+      { _id: order.id },
+      { receiptStatus: "failed", paidAt: new Date(Date.now() - 86400000) },
+    );
+    await sendConfirmation(order, Order, mock);
+    assert.equal(calls.length, 1);
+  } finally {
+    process.env.ORDER_EMAIL_MODE = "off";
+  }
 });
