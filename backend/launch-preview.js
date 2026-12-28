@@ -3,15 +3,15 @@ const TestOrder = require("./models/test-order");
 const sections = [
   {
     title: "Shipping and delivery",
-    copy: "We deliver within India. Shipping costs ₹150 for an item subtotal below ₹2,499 and is free from ₹2,499. We calculate this threshold before discounts. Your bag shows the shipping charge and total before payment. After ordering, sign in to My orders to check the status. If your order is delayed, contact us with the order number.",
+    copy: "We deliver within India. We aim to dispatch orders in 2–3 business days. Estimated delivery takes 5–10 business days. Shipping costs ₹150 for an item subtotal below ₹2,499 and is free from ₹2,499. We calculate this threshold before discounts. Your bag shows the shipping charge and total before payment. After ordering, sign in to My orders to check the status. If your order is delayed, contact us with the order number.",
     review:
-      "Confirm serviceable PIN codes, dispatch and transit times, holiday delays, carrier tracking and whether express service is available.",
+      "Provisional timing. Confirm whether the 5–10 business days start at order confirmation or dispatch. Check PIN code coverage, holiday delays, tracking and express service.",
   },
   {
     title: "Cancellations, returns and refunds",
-    copy: "For a cancellation, exchange or return, contact us with your order number and the item concerned. If an item is damaged, incorrect, defective, different from its description or late, describe the problem so we can review the appropriate remedy. Please ask for return instructions before posting an item. Never send a PIN, OTP or full card number. This policy does not limit your statutory rights.",
+    copy: "You can cancel before dispatch. To request a return or exchange, contact us within 7 days of delivery. Include your order number and the item concerned. We process refunds within 5–7 business days after approval. If an item is damaged, incorrect, defective, different from its description or late, describe the problem so we can review the appropriate remedy. Please ask for return instructions before posting an item. Never send a PIN, OTP or full card number. This policy does not limit your statutory rights.",
     review:
-      "Specify cancellation cutoffs, change-of-mind and size exchange windows, conditions, return address, who pays postage, warranties, refund method and processing time. Review remedies for faulty or late deliveries separately.",
+      "Provisional terms. Confirm the return conditions, return address, who pays postage, warranty coverage and refund method. Review remedies for faulty or late deliveries separately.",
   },
   {
     title: "Privacy",
