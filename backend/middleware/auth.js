@@ -4,8 +4,18 @@ const User = require("../models/user");
 module.exports = async function auth(req, res, next) {
   let decoded;
   try {
-    const token = req.headers.authorization?.split(" ")[1];
-    decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const match = /^Bearer +([^\s]+)$/i.exec(req.headers.authorization ?? "");
+    if (!match) return res.status(401).json({ message: "Invalid token" });
+    decoded = jwt.verify(match[1], process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+      maxAge: "1d",
+    });
+    if (
+      typeof decoded.id !== "string" ||
+      !/^[a-f0-9]{24}$/.test(decoded.id) ||
+      !Number.isInteger(decoded.exp)
+    )
+      return res.status(401).json({ message: "Invalid token" });
   } catch {
     return res.status(401).json({ message: "Invalid token" });
   }
