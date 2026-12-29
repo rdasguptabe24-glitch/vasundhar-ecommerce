@@ -23,6 +23,16 @@ const Image = mongoose.model("Image", { _id: String, data: Buffer });
 const root = path.resolve(__dirname, "..");
 const route = (fn) => (req, res, next) =>
   Promise.resolve(fn(req, res)).catch(next);
+// Keep customer responses independent of private fulfilment and payment fields.
+function customerOrder({ _id, createdAt, status, total, items }) {
+  return {
+    _id,
+    createdAt,
+    status,
+    total,
+    items: (items ?? []).map(({ name, quantity }) => ({ name, quantity })),
+  };
+}
 const text = (s, max = 120) =>
   typeof s === "string" && s.trim().length > 0 && s.length <= max;
 const {
@@ -354,7 +364,7 @@ function createApp(
         token: jwt.sign(
           { id, role, version: user.sessionVersion },
           JWT_SECRET,
-          { expiresIn: "1d" },
+          { algorithm: "HS256", expiresIn: "1d" },
         ),
         user: { id, name, email: user.email, role },
       });
@@ -364,7 +374,14 @@ function createApp(
     ["/orders", "/orders/my"],
     auth,
     route(async (req, res) =>
-      res.json(await Order.find({ user: req.user.id }).sort({ createdAt: -1 })),
+      res.json(
+        (
+          await Order.find({ user: req.user.id })
+            .select("_id createdAt status total items.name items.quantity")
+            .sort({ createdAt: -1 })
+            .lean()
+        ).map(customerOrder),
+      ),
     ),
   );
   app.get(
@@ -482,7 +499,7 @@ function createApp(
       check(payment.id === pid);
       const order = await settle(id, payment, req.user.id, CheckoutOrder);
       await sendConfirmation(order, CheckoutOrder, transport);
-      res.json({ order });
+      res.json({ order: customerOrder(order) });
     }),
   );
   app.use((req, res) => res.status(404).json({ message: "Not found" }));
