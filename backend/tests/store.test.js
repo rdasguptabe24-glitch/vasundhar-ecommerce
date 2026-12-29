@@ -102,6 +102,32 @@ after(async () => {
   await mongoose.disconnect();
   await db?.stop();
 });
+test("store sessions require a Bearer header and support sign-in renewal", async () => {
+  await request("/orders", 401, null, token, "GET", { Authorization: "" });
+  await request("/orders", 401, null, token, "GET", {
+    Authorization: "Basic " + token,
+  });
+  const fresh = await request("/login", 200, {
+    email: "buyer@example.com",
+    password: "testPassword",
+  });
+  await request("/orders", 200, null, fresh.token);
+  await request("/admin/orders", 403, null, fresh.token);
+});
+
+function checkSummary(order) {
+  assert.deepEqual(Object.keys(order).sort(), [
+    "_id",
+    "createdAt",
+    "items",
+    "status",
+    "total",
+  ]);
+  assert.deepEqual(Object.keys(order.items[0]).sort(), ["name", "quantity"]);
+  assert.equal(order.items[0].name, "Silk");
+  assert.equal(order.total, 1230);
+}
+
 test("only storefront assets are exposed", async () => {
   assert.match(await request("/", 200), /Vasundhara/);
   await request("/backend/server.js", 404);
@@ -294,7 +320,9 @@ test("verify ownership, captured amount, replay, inventory race and fulfilment",
     ]);
     assert.equal(result.order.status, index ? "Review" : "Paid");
     assert.equal(result.order.items[0].name, "Silk");
-    assert.equal(result.order.delivery.address, checkout.delivery.address);
+    checkSummary(result.order);
+    const history = await request("/orders", 200);
+    checkSummary(history.find((row) => row._id === result.order._id));
     assert.equal((await Product.findById(product._id)).stock, 0);
     if (!index) {
       const path = "/admin/orders/" + result.order._id;
@@ -320,6 +348,8 @@ test("verify ownership, captured amount, replay, inventory race and fulfilment",
   const review = rows.find((row) => row.status === "Review");
   assert.ok(paid && review);
   assert.equal(paid.user.password, undefined);
+  assert.equal(paid.delivery.address, checkout.delivery.address);
+  assert.equal(paid.paymentId, "pay_0");
   await request(
     "/admin/orders/" + review._id,
     409,
@@ -330,7 +360,9 @@ test("verify ownership, captured amount, replay, inventory race and fulfilment",
   for (const status of ["Shipped", "Delivered"]) {
     await request("/admin/orders/" + paid._id, 200, { status }, admin, "PUT");
     const mine = await request("/orders/my", 200);
-    assert.equal(mine.find((row) => row._id === paid._id).status, status);
+    const summary = mine.find((row) => row._id === paid._id);
+    checkSummary(summary);
+    assert.equal(summary.status, status);
   }
   assert.deepEqual(await request("/orders/my", 200, null, other), []);
 });
