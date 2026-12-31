@@ -1,5 +1,7 @@
 [build]
   base = "backend"
+  # The static builder also reads storefront files above the base directory.
+  ignore = '[ -n "$CACHED_COMMIT_REF" ] && [ -n "$COMMIT_REF" ] && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- . ../netlify.toml "../*.html" ../css ../js ../images || exit 1'
   command = "node scripts/build-static.js"
   publish = "dist"
   functions = "functions"
