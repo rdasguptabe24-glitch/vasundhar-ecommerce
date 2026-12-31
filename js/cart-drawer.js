@@ -100,7 +100,7 @@ function initCartDrawer() {
                 </div>
                 <div class="cart-drawer-footer">
                     <div class="shipping-status-text" id="shippingStatus">
-                        Add ₹<span id="freeShippingRemain">2499</span> more for FREE Express Shipping!
+                        Add ₹<span id="freeShippingRemain">2499</span> more for FREE Shipping!
                     </div>
                     <div class="free-shipping-bar">
                         <div class="free-shipping-progress" id="shippingProgress"></div>
@@ -225,12 +225,12 @@ function renderCartDrawerItems() {
     if (subtotal >= threshold) {
       progressEl.style.width = "100%";
       statusText.innerHTML =
-        "🎉 Congratulations! You unlocked <strong>FREE Express Shipping</strong>!";
+        "🎉 Congratulations! You unlocked <strong>FREE Shipping</strong>!";
     } else {
       const needed = threshold - subtotal;
       const percentage = Math.min((subtotal / threshold) * 100, 100);
       progressEl.style.width = `${percentage}%`;
-      statusText.innerHTML = `Add <strong>₹${needed.toLocaleString("en-IN")}</strong> more for FREE Express Shipping!`;
+      statusText.innerHTML = `Add <strong>₹${needed.toLocaleString("en-IN")}</strong> more for FREE Shipping!`;
     }
   }
 }

@@ -122,12 +122,12 @@ function renderFullCart() {
     if (subtotal >= threshold) {
       shippingProgress.style.width = "100%";
       shippingStatus.innerHTML =
-        "🎉 You have unlocked <strong>FREE Express Shipping</strong>!";
+        "🎉 You have unlocked <strong>FREE Shipping</strong>!";
     } else {
       const needed = threshold - subtotal;
       const percentage = Math.min((subtotal / threshold) * 100, 100);
       shippingProgress.style.width = `${percentage}%`;
-      shippingStatus.innerHTML = `Add <strong>₹${needed.toLocaleString("en-IN")}</strong> more to unlock FREE Express Shipping!`;
+      shippingStatus.innerHTML = `Add <strong>₹${needed.toLocaleString("en-IN")}</strong> more to unlock FREE Shipping!`;
     }
   }
 }
